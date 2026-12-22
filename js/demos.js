@@ -259,31 +259,27 @@
   $('vote').addEventListener('click', vote);
   $('forest').addEventListener('opened', vote);
 
-  /* ----- Rexes Lab: publish a post ----- */
-  $('blog').addEventListener('submit', () => {
-    const text = $('title').value.trim();
-    if (!text) return $('title').focus();
-    const li = document.createElement('li'), b = document.createElement('b'), when = document.createElement('span');
-    b.textContent = text;
-    when.textContent = 'Just now';
-    li.append(b, when);
-    $('posts').prepend(li);
-    while ($('posts').children.length > 3) $('posts').lastElementChild.remove();
-    $('title').value = '';
-  });
+  /* ----- Rexes Lab: what a stored password looks like ----- */
+  async function showHash() {
+    const typed = $('secret').value;
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(typed));
+    if (typed !== $('secret').value) return;
+    $('hashed').textContent = typed && [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  $('secret').addEventListener('input', showHash);
+  showHash();
 
   /* ----- Chatbot: which way a message goes ----- */
   const steps = [...$('steps').children];
   let walk = 0;
   async function route(crisis) {
     const mine = ++walk;
-    steps.forEach((s) => s.classList.remove('on', 'passed', 'skip-step'));
-    steps[3].textContent = crisis ? 'Flags it as a crisis' : 'Replies';
+    steps.forEach((s) => s.classList.remove('on', 'passed'));
+    steps[3].textContent = crisis ? 'Shows emergency help, then replies' : 'Replies';
     await sleep(140);
     for (let i = 0; i < 4; i++) {
       if (mine !== walk) return;
-      if (crisis && i === 2) steps[i].classList.add('skip-step', 'passed');
-      else steps[i].classList.add('on');
+      steps[i].classList.add('on');
       await sleep(260);
       if (mine !== walk) return;
       if (i < 3) steps[i].classList.add('passed');

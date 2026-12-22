@@ -426,10 +426,6 @@ html:not(.js) .project::after { display: none; }
 .project:is(:hover, .live) .mini-post i:first-child, .slip:hover .mini-post i:first-child { width: 80%; }
 .project:is(:hover, .live) .mini-post i:last-child, .slip:hover .mini-post i:last-child { width: 40%; }
 .fields.one { grid-template-columns: 1fr; margin-bottom: 10px; }
-.posts { margin-top: 10px; }
-.posts li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); animation: sign .5s var(--glide); overflow-wrap: anywhere; }
-.posts li:first-child { border: 0; }
-.posts b { font-weight: 600; } .posts span { color: var(--soft); white-space: nowrap; }
 .mini-text { display: flex; align-items: center; font: 600 2.6rem/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: -.02em; white-space: pre; }
 
 .mini-sign { display: flex; align-items: center; }
@@ -489,7 +485,6 @@ html:not(.js) .project::after { display: none; }
 .steps li.on::before { background: var(--ink); box-shadow: none; }
 .steps li.on:last-child::before { background: var(--green); }
 .steps li.passed::after { background-size: 100% 100%, auto; }
-.steps li.skip-step { text-decoration: line-through; text-decoration-color: var(--soft); }
 
 .fields { display: grid; grid-template-columns: 1fr 5.5em; gap: 14px; }
 .fields label { color: var(--soft); font-weight: 400; font-size: .92rem; }

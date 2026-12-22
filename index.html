@@ -440,17 +440,19 @@
       <article class="card project" id="rexeslab">
         <div class="mini mini-post" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <h3><button type="button">Rexes Lab</button></h3>
-        <p class="brief">A blog with accounts and publishing.</p>
+        <p class="brief">A website with sign-up and login.</p>
         <div class="more split">
           <div>
-            <p>People sign up, log in and publish posts. Passwords are hashed, and pages that need an account check for one. Built with PHP and MySQL.</p>
+            <p>A study project: pages about AI, art and travel, with sign-up and login. Passwords are stored as hashes, never as they were typed. Built with PHP and MySQL.</p>
+            <p>Type a made-up password to see what a database would keep.</p>
             <p class="links"><a class="btn" href="https://github.com/himelpaul/Rexes-Lab">Code</a></p>
           </div>
-          <form class="demo" id="blog">
-            <div class="fields one"><label>Post title <input id="title" type="text" value="Hello from Dhaka" maxlength="40" autocomplete="off"></label></div>
-            <button class="btn" type="submit">Publish</button>
-            <ul class="posts" id="posts" aria-live="polite"><li><b>First post</b><span>Yesterday</span></li></ul>
-            <p class="note">Nothing you type leaves this page.</p>
+          <form class="demo">
+            <div class="fields one"><label>Made-up password <input id="secret" type="text" value="cha-with-milk" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+            <dl class="passes">
+              <div><dt>What gets stored</dt><dd id="hashed"></dd></div>
+            </dl>
+            <p class="note">A simple example of hashing. Nothing you type leaves this page.</p>
           </form>
         </div>
       </article>

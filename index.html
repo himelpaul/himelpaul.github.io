@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/himel.webp" as="image">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=95fbb67">
+<link rel="stylesheet" href="css/style.css?v=a7b2965">
 <script>
   // White is the default. A visitor's own choice is remembered.
   document.documentElement.classList.add('js');
@@ -31,12 +31,12 @@
 
 <div class="bar">
   <nav class="tabs" aria-label="Sections">
-    <span class="thumb" aria-hidden="true"></span>
-    <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>About</a>
-    <a href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6A2 2 0 0 1 10.5 4h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>Work</a>
-    <a href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Projects</a>
-    <a href="#education"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9.5 9-4.5 9 4.5-9 4.5zM7 11.7V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.3M21 9.5V15"/></svg>Education</a>
-    <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>Contact</a>
+    <i class="thumb" aria-hidden="true"></i>
+    <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>About</span></a>
+    <a href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6A2 2 0 0 1 10.5 4h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg><span>Work</span></a>
+    <a href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Projects</span></a>
+    <a href="#education"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9.5 9-4.5 9 4.5-9 4.5zM7 11.7V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.3M21 9.5V15"/></svg><span>Education</span></a>
+    <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg><span>Contact</span></a>
   </nav>
   <button id="theme" type="button" hidden aria-label="Use dark mode">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -56,9 +56,53 @@
     <ul class="facts">
       <li>Client Success Executive, DocPro Health Inc.</li>
       <li>BSc in Computer Science, Green University of Bangladesh</li>
-      <li class="now"><time data-time></time> <span class="soft">in Dhaka</span></li>
+      <li class="now"><time data-time></time>, <span data-date></span> <span class="soft">Dhaka, Bangladesh, GMT+6</span></li>
     </ul>
   </div>
+  <!-- Skills. They sit around the photo in this order, clockwise from the left. data-at holds the ids of the
+       jobs and projects a skill was used in, and skills that share one are joined by a line. -->
+  <ul class="skills" id="skills" aria-label="What I work with">
+    <li><button type="button" data-at="technonext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Data analysis</span></button></li>
+    <li><button type="button" data-at="foodie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 4 3 5-7M15 6h4v4"/></svg><span>Business analysis</span></button></li>
+    <li><button type="button" data-at="docpro technonext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></svg><span>Excel</span></button></li>
+    <li><button type="button" data-at="docpro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h4a3 3 0 0 1 3 3V14"/></svg><span>Processes</span></button></li>
+    <li><button type="button" data-at="docpro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6"/></svg><span>Guides</span></button></li>
+    <li><button type="button" data-at="docpro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8.5-11H12z"/></svg><span>Automation</span></button></li>
+    <li><button type="button" data-at="docpro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.4-5 5.5-5s5.5 2 5.5 5M16 11a2.6 2.6 0 1 0 0-5.2M17 14c2.2.4 3.6 2.2 3.6 5"/></svg><span>Stakeholders</span></button></li>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg><span>Agile</span></button></li>
+    <li><button type="button"><img class="mono" src="assets/icons/notion.svg" width="22" height="22" alt="" draggable="false"><span>Notion</span></button></li>
+    <li><button type="button"><img src="assets/icons/google.svg" width="22" height="22" alt="" draggable="false"><span>Google Workspace</span></button></li>
+    <li><button type="button"><img src="assets/icons/figma.svg" width="22" height="22" alt="" draggable="false"><span>Figma</span></button></li>
+    <li><button type="button" data-at="nineam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Requirements</span></button></li>
+    <li><button type="button" data-at="nineam quickhire rolecall"><img src="assets/icons/tailwindcss.svg" width="22" height="22" alt="" draggable="false"><span>Tailwind</span></button></li>
+    <li><button type="button" data-at="nineam quickhire"><img src="assets/icons/typescript.svg" width="22" height="22" alt="" draggable="false"><span>TypeScript</span></button></li>
+    <li><button type="button" data-at="nineam quickhire rolecall"><img src="assets/icons/react.svg" width="22" height="22" alt="" draggable="false"><span>React</span></button></li>
+    <li><button type="button" data-at="quickhire"><img class="mono" src="assets/icons/nextjs.svg" width="22" height="22" alt="" draggable="false"><span>Next.js</span></button></li>
+    <li><button type="button" data-at="quickhire"><img src="assets/icons/nodejs.svg" width="22" height="22" alt="" draggable="false"><span>Node.js</span></button></li>
+    <li><button type="button" data-at="quickhire"><img class="mono" src="assets/icons/express.svg" width="22" height="22" alt="" draggable="false"><span>Express</span></button></li>
+    <li><button type="button" data-at="quickhire"><img src="assets/icons/mongodb.svg" width="22" height="22" alt="" draggable="false"><span>MongoDB</span></button></li>
+    <li><button type="button"><img src="assets/icons/git.svg" width="22" height="22" alt="" draggable="false"><span>Git</span></button></li>
+    <li><button type="button"><img class="mono" src="assets/icons/github.svg" width="22" height="22" alt="" draggable="false"><span>GitHub</span></button></li>
+    <li><button type="button"><img class="mono" src="assets/icons/linux.svg" width="22" height="22" alt="" draggable="false"><span>Linux</span></button></li>
+    <li><button type="button" data-at="rolecall"><img src="assets/icons/postgresql.svg" width="22" height="22" alt="" draggable="false"><span>PostgreSQL</span></button></li>
+    <li><button type="button" data-at="rolecall"><img src="assets/icons/fastapi.svg" width="22" height="22" alt="" draggable="false"><span>FastAPI</span></button></li>
+    <li><button type="button" data-at="rolecall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg><span>WebSockets</span></button></li>
+    <li><button type="button" data-at="rolecall chatbot forest"><img src="assets/icons/python.svg" width="22" height="22" alt="" draggable="false"><span>Python</span></button></li>
+    <li><button type="button" data-at="chatbot"><img src="assets/icons/pytorch.svg" width="22" height="22" alt="" draggable="false"><span>PyTorch</span></button></li>
+    <li><button type="button" data-at="chatbot"><img src="assets/icons/huggingface.svg" width="22" height="22" alt="" draggable="false"><span>Transformers</span></button></li>
+    <li><button type="button" data-at="chatbot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1M15 5v4M9 10v4M17 15v4"/></svg><span>QLoRA</span></button></li>
+    <li><button type="button" data-at="chatbot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l3 3v5M5 4v16h6M8 9h5M8 13h3M16 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18.2 18.2 21 21"/></svg><span>RAG</span></button></li>
+    <li><button type="button" data-at="forest"><img src="assets/icons/scikitlearn.svg" width="22" height="22" alt="" draggable="false"><span>scikit-learn</span></button></li>
+    <li><button type="button" data-at="forest chatbot"><img src="assets/icons/pandas.svg" width="22" height="22" alt="" draggable="false"><span>pandas</span></button></li>
+    <li><button type="button" data-at="forest"><img src="assets/icons/django.svg" width="22" height="22" alt="" draggable="false"><span>Django</span></button></li>
+    <li><button type="button"><img src="assets/icons/java.svg" width="22" height="22" alt="" draggable="false"><span>Java</span></button></li>
+    <li><button type="button"><img src="assets/icons/cplusplus.svg" width="22" height="22" alt="" draggable="false"><span>C++</span></button></li>
+    <li><button type="button" data-at="rexeslab foodie"><img src="assets/icons/html5.svg" width="22" height="22" alt="" draggable="false"><span>HTML, CSS</span></button></li>
+    <li><button type="button" data-at="rexeslab"><img src="assets/icons/javascript.svg" width="22" height="22" alt="" draggable="false"><span>JavaScript</span></button></li>
+    <li><button type="button" data-at="rexeslab"><img src="assets/icons/mysql.svg" width="22" height="22" alt="" draggable="false"><span>MySQL</span></button></li>
+    <li><button type="button" data-at="rexeslab"><img src="assets/icons/php.svg" width="22" height="22" alt="" draggable="false"><span>PHP</span></button></li>
+    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5"/></svg><span>AI tools</span></button></li>
+  </ul>
 </header>
 
 <main class="desk">
@@ -78,7 +122,13 @@
           <div class="rest">
             <p class="big">Himel Paul</p>
             <p class="soft">Client Success Executive<br>DocPro Health Inc.</p>
-            <p class="now"><time data-time></time> <span class="soft">in Dhaka</span></p>
+            <p class="now"><time data-time></time>, <span data-date></span></p>
+            <p class="soft">Dhaka, Bangladesh, GMT+6</p>
+            <!-- For another city, change its name and its zone -->
+            <dl class="cities">
+              <div><dt>New York</dt><dd data-zone="America/New_York"></dd></div>
+              <div><dt>London</dt><dd data-zone="Europe/London"></dd></div>
+            </dl>
             <div class="pair">
               <a class="btn tint" href="assets/Himel_Paul_CV.pdf?v=1222">CV</a>
               <button class="btn dark-btn" type="button" data-turn hidden>Turn over</button>
@@ -102,10 +152,10 @@
     </div>
   </div>
 
-  <div class="deck" id="deck" tabindex="-1">
+  <div id="deck" tabindex="-1">
 
     <section class="hand" id="about" aria-label="About">
-      <div class="card wide lit" id="more">
+      <div class="card lit" id="more">
         <p class="lead small" id="lit">I started with interfaces, moved to data, and now I look after clients and their billing. The code still helps: when a task keeps repeating, I try to automate it.</p>
       </div>
       <div class="card shift" id="shift">
@@ -117,60 +167,67 @@
           <button type="button" aria-pressed="false">Clients</button>
         </div>
       </div>
-      <div class="card pile-card">
-        <div class="pile" id="pile">
-          <a class="slip" href="#projects" data-open="rolecall"><i class="mini mini-sign" aria-hidden="true"><svg viewBox="0 0 220 60"><path class="rule" d="M2 50H218"/><path class="pen" pathLength="1" d="M10 42C22 10 34 4 34 16S20 50 30 48 48 20 54 26 48 48 58 46 70 22 76 28 74 48 84 46 100 14 106 10 98 48 110 46 124 28 130 32 134 48 146 44 176 34 200 30"/></svg></i><strong>Rolecall</strong><span>Notices that show who has read them.</span></a>
-          <a class="slip" href="#projects" data-open="foodie"><i class="mini mini-bars" aria-hidden="true"><i></i><i></i></i><strong>Foodie vs Foodpanda</strong><span>Why one delivery costs more than the other.</span></a>
-          <a class="slip" href="#projects" data-open="quickhire"><i class="mini mini-rows" aria-hidden="true"><i></i><i></i><i></i></i><strong>QuickHire</strong><span>A job board with search, filters and an admin page.</span></a>
-          <a class="slip" href="#projects" data-open="chatbot"><i class="mini mini-path" aria-hidden="true"><i></i><i></i><i></i><i></i></i><strong>Mental health support chatbot</strong><span>My thesis, running on an ordinary computer.</span></a>
-          <a class="slip" href="#projects" data-open="cipher"><i class="mini mini-text" aria-hidden="true">$)-%,</i><strong>CipherX</strong><span>Scrambles a file in three passes, and back.</span></a>
-        </div>
-        <p class="pile-foot"><span>Eight projects</span><button type="button" class="link go-link" id="next" hidden>Next</button></p>
+      <!-- How I work: four drawn stories (js/about.js). Each one is drawn here as it ends. -->
+      <div class="card wide head sub"><h3>How I work</h3></div>
+      <div class="card wide how">
+        <h3>Find the real problem</h3>
+        <p class="soft">I keep asking why until I find the cause.</p>
+        <svg class="scene" id="trace" viewBox="22 2 494 262" aria-hidden="true">
+          <path class="edge" pathLength="1" d="M102 140C140 140 150 60 185 60"/><path class="edge" pathLength="1" d="M102 140H185"/><path class="edge" pathLength="1" d="M102 140C140 140 150 220 185 220"/><path class="edge" pathLength="1" d="M215 220C256 220 262 100 300 100"/><path class="edge" pathLength="1" d="M215 220C250 220 262 170 300 170"/><path class="edge" pathLength="1" d="M215 220C250 220 270 240 300 240"/><path class="edge" pathLength="1" d="M330 100C370 100 380 140 428 140"/>
+          <path class="path" pathLength="1" d="M428 140C380 140 370 100 330 100H300C262 100 256 220 215 220H185C150 220 140 140 102 140"/>
+          <g class="alarm"><rect class="box" x="30" y="104" width="72" height="72" rx="20"/><path class="amber-line" d="M66 123v20M66 156v.1"/></g>
+          <g class="maybe wrong"><circle class="box" cx="200" cy="60" r="16"/><path class="cross" pathLength="1" d="m195 55 10 10m0-10-10 10"/></g><g class="maybe wrong"><circle class="box" cx="200" cy="140" r="16"/><path class="cross" pathLength="1" d="m195 135 10 10m0-10-10 10"/></g><g class="maybe"><circle class="box" cx="200" cy="220" r="16"/><circle class="blue" cx="200" cy="220" r="8"/></g><g class="maybe"><circle class="box" cx="315" cy="100" r="16"/><circle class="blue" cx="315" cy="100" r="8"/></g><g class="maybe wrong"><circle class="box" cx="315" cy="170" r="16"/><path class="cross" pathLength="1" d="m310 165 10 10m0-10-10 10"/></g><g class="maybe wrong"><circle class="box" cx="315" cy="240" r="16"/><path class="cross" pathLength="1" d="m310 235 10 10m0-10-10 10"/></g>
+          <g class="why"><rect class="ink" x="104" y="6" width="78" height="34" rx="17"/><text x="143" y="29.5">Why?</text></g><g class="why"><rect class="ink" x="219" y="6" width="78" height="34" rx="17"/><text x="258" y="29.5">Why?</text></g><g class="why"><rect class="ink" x="339" y="6" width="78" height="34" rx="17"/><text x="378" y="29.5">Why?</text></g>
+          <circle class="blue cause" cx="456" cy="140" r="20"/>
+          <g class="glass"><circle cx="456" cy="140" r="38"/><path d="m484 168 22 22"/></g>
+        </svg>
       </div>
-      <div class="card wide skills">
-        <div class="skills-head">
-          <h3>What I work with</h3>
-          <div class="segment four" id="kinds" role="group" aria-label="Show">
-            <span class="seg-thumb" aria-hidden="true"></span>
-            <button type="button" aria-pressed="true">All</button>
-            <button type="button" aria-pressed="false">Business</button>
-            <button type="button" aria-pressed="false">Code</button>
-            <button type="button" aria-pressed="false">Data</button>
-          </div>
-        </div>
-        <ul class="pool" id="pool">
-          <li class="long" data-g="1"><button type="button" data-name="Requirements" data-in="Asking clients what they need, at 9AM Solution" aria-label="Requirements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Requirements</span></button></li>
-          <li data-g="1"><button type="button" data-name="Processes" data-in="Payment posting at DocPro Health" aria-label="Processes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h4a3 3 0 0 1 3 3V14"/></svg><span>Processes</span></button></li>
-          <li class="long" data-g="1"><button type="button" data-name="Data analysis" data-in="Checking sources against each other, at Technonext" aria-label="Data analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Data analysis</span></button></li>
-          <li data-g="1"><button type="button" data-name="Guides" data-in="Step-by-step guides for the DocPro team" aria-label="Guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6"/></svg><span>Guides</span></button></li>
-          <li data-g="1"><button type="button" data-name="Agile" data-in="" aria-label="Agile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg><span>Agile</span></button></li>
-          <li data-g="1"><button type="button" data-name="Excel" data-in="DocPro Health and Technonext" aria-label="Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></svg><span>Excel</span></button></li>
-          <li data-g="1"><button type="button" data-name="Notion" data-in="" aria-label="Notion"><img src="assets/icons/notion.svg" width="28" height="28" alt="" draggable="false"><span>Notion</span></button></li>
-          <li data-g="1"><button type="button" data-name="Figma" data-in="" aria-label="Figma"><img src="assets/icons/figma.svg" width="28" height="28" alt="" draggable="false"><span>Figma</span></button></li>
-          <li data-g="2"><button type="button" data-name="HTML, CSS" data-in="Rexes Lab, and this site" aria-label="HTML, CSS"><img src="assets/icons/html5.svg" width="28" height="28" alt="" draggable="false"><span>HTML, CSS</span></button></li>
-          <li data-g="2"><button type="button" data-name="JavaScript" data-in="Rexes Lab, and this site" aria-label="JavaScript"><img src="assets/icons/javascript.svg" width="28" height="28" alt="" draggable="false"><span>JavaScript</span></button></li>
-          <li data-g="2"><button type="button" data-name="TypeScript" data-in="The car system at 9AM, and QuickHire" aria-label="TypeScript"><img src="assets/icons/typescript.svg" width="28" height="28" alt="" draggable="false"><span>TypeScript</span></button></li>
-          <li data-g="2"><button type="button" data-name="React" data-in="The car system at 9AM, QuickHire and Rolecall" aria-label="React"><img src="assets/icons/react.svg" width="28" height="28" alt="" draggable="false"><span>React</span></button></li>
-          <li data-g="2"><button type="button" data-name="Next.js" data-in="QuickHire" aria-label="Next.js"><img src="assets/icons/nextjs.svg" width="28" height="28" alt="" draggable="false"><span>Next.js</span></button></li>
-          <li data-g="2"><button type="button" data-name="Tailwind" data-in="The car system at 9AM, QuickHire and Rolecall" aria-label="Tailwind"><img src="assets/icons/tailwindcss.svg" width="28" height="28" alt="" draggable="false"><span>Tailwind</span></button></li>
-          <li data-g="2"><button type="button" data-name="Node.js" data-in="QuickHire" aria-label="Node.js"><img src="assets/icons/nodejs.svg" width="28" height="28" alt="" draggable="false"><span>Node.js</span></button></li>
-          <li data-g="2"><button type="button" data-name="Java" data-in="MyMed" aria-label="Java"><img src="assets/icons/java.svg" width="28" height="28" alt="" draggable="false"><span>Java</span></button></li>
-          <li data-g="2"><button type="button" data-name="C++" data-in="CipherX" aria-label="C++"><img src="assets/icons/cplusplus.svg" width="28" height="28" alt="" draggable="false"><span>C++</span></button></li>
-          <li data-g="2"><button type="button" data-name="Git" data-in="Every project here" aria-label="Git"><img src="assets/icons/git.svg" width="28" height="28" alt="" draggable="false"><span>Git</span></button></li>
-          <li data-g="2"><button type="button" data-name="Linux" data-in="" aria-label="Linux"><img src="assets/icons/linux.svg" width="28" height="28" alt="" draggable="false"><span>Linux</span></button></li>
-          <li data-g="3"><button type="button" data-name="Python" data-in="Rolecall, my thesis and the risk predictor" aria-label="Python"><img src="assets/icons/python.svg" width="28" height="28" alt="" draggable="false"><span>Python</span></button></li>
-          <li data-g="3"><button type="button" data-name="Django" data-in="The risk predictor, and 80 hours of training" aria-label="Django"><img src="assets/icons/django.svg" width="28" height="28" alt="" draggable="false"><span>Django</span></button></li>
-          <li data-g="3"><button type="button" data-name="PostgreSQL" data-in="Rolecall" aria-label="PostgreSQL"><img src="assets/icons/postgresql.svg" width="28" height="28" alt="" draggable="false"><span>PostgreSQL</span></button></li>
-          <li data-g="3"><button type="button" data-name="MySQL" data-in="Rexes Lab" aria-label="MySQL"><img src="assets/icons/mysql.svg" width="28" height="28" alt="" draggable="false"><span>MySQL</span></button></li>
-          <li data-g="3"><button type="button" data-name="MongoDB" data-in="QuickHire" aria-label="MongoDB"><img src="assets/icons/mongodb.svg" width="28" height="28" alt="" draggable="false"><span>MongoDB</span></button></li>
-          <li data-g="3"><button type="button" data-name="PyTorch" data-in="My thesis chatbot" aria-label="PyTorch"><img src="assets/icons/pytorch.svg" width="28" height="28" alt="" draggable="false"><span>PyTorch</span></button></li>
-          <li class="long" data-g="3"><button type="button" data-name="Transformers" data-in="My thesis chatbot" aria-label="Transformers"><img src="assets/icons/huggingface.svg" width="28" height="28" alt="" draggable="false"><span>Transformers</span></button></li>
-          <li class="long" data-g="3"><button type="button" data-name="scikit-learn" data-in="The risk predictor" aria-label="scikit-learn"><img src="assets/icons/scikitlearn.svg" width="28" height="28" alt="" draggable="false"><span>scikit-learn</span></button></li>
-          <li data-g="3"><button type="button" data-name="AI tools" data-in="Claude, ChatGPT and Gemini" aria-label="AI tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5"/></svg><span>AI tools</span></button></li>
-        </ul>
-        <div class="skills-foot"><p class="used" id="used" aria-live="polite">Tap one to see where I used it, or drag it around.</p><button class="btn" type="button" id="shake" hidden>Shake</button></div>
+      <div class="card wide how">
+        <h3>Make it clear</h3>
+        <p class="soft">I turn loose ideas into something a team can build.</p>
+        <svg class="scene" id="plan" viewBox="10 12 494 256" aria-hidden="true">
+          <g class="person"><circle class="box" cx="44" cy="62" r="27"/><circle class="blue" cx="44" cy="55" r="8"/><path class="blue" d="M29 77a15 12 0 0 1 30 0z"/></g><g class="person"><circle class="box" cx="44" cy="140" r="27"/><circle class="green" cx="44" cy="133" r="8"/><path class="green" d="M29 155a15 12 0 0 1 30 0z"/></g><g class="person"><circle class="box" cx="44" cy="218" r="27"/><circle class="amber" cx="44" cy="211" r="8"/><path class="amber" d="M29 233a15 12 0 0 1 30 0z"/></g>
+          <g class="nod"><circle class="green" cx="66" cy="80" r="10"/><path class="check" d="m61.5 80 3.2 3.4 5.8-6.6"/></g><g class="nod"><circle class="green" cx="66" cy="158" r="10"/><path class="check" d="m61.5 158 3.2 3.4 5.8-6.6"/></g><g class="nod"><circle class="green" cx="66" cy="236" r="10"/><path class="check" d="m61.5 236 3.2 3.4 5.8-6.6"/></g>
+          <rect class="box board" x="292" y="20" width="206" height="240" rx="24"/>
+          <path class="ink-line heading" pathLength="1" d="M340 52H426"/>
+          <rect class="blue chip" x="308" y="85" width="22" height="22" rx="7"/><path class="grey-line text" pathLength="1" d="M346 96H440"/><g class="agreed"><circle class="green" cx="474" cy="96" r="10"/><path class="check" d="m469.5 96 3.2 3.4 5.8-6.6"/></g><rect class="green chip" x="308" y="127" width="22" height="22" rx="7"/><path class="grey-line text" pathLength="1" d="M346 138H412"/><g class="agreed"><circle class="green" cx="474" cy="138" r="10"/><path class="check" d="m469.5 138 3.2 3.4 5.8-6.6"/></g><rect class="amber chip" x="308" y="169" width="22" height="22" rx="7"/><path class="grey-line text" pathLength="1" d="M346 180H448"/><g class="agreed"><circle class="green" cx="474" cy="180" r="10"/><path class="check" d="m469.5 180 3.2 3.4 5.8-6.6"/></g><rect class="blue chip" x="308" y="211" width="22" height="22" rx="7"/><path class="grey-line text" pathLength="1" d="M346 222H424"/><g class="agreed"><circle class="green" cx="474" cy="222" r="10"/><path class="check" d="m469.5 222 3.2 3.4 5.8-6.6"/></g>
+          <circle class="blue core" cx="318" cy="52" r="9"/>
+          <g class="note"><rect class="blue" x="295" y="75" width="48" height="42" rx="11"/><path class="scrawl" d="M304 89h30M304 99h22"/></g><g class="note"><rect class="green" x="295" y="117" width="48" height="42" rx="11"/><path class="scrawl" d="M304 131h30M304 141h22"/></g><g class="note"><rect class="amber" x="295" y="159" width="48" height="42" rx="11"/><path class="scrawl" d="M304 173h30M304 183h22"/></g><g class="note"><rect class="blue" x="295" y="201" width="48" height="42" rx="11"/><path class="scrawl" d="M304 215h30M304 225h22"/></g><g class="note"><rect class="amber" x="295" y="117" width="48" height="42" rx="11"/><path class="scrawl" d="M304 131h30M304 141h22"/></g><g class="note"><rect class="green" x="295" y="75" width="48" height="42" rx="11"/><path class="scrawl" d="M304 89h30M304 99h22"/></g>
+        </svg>
       </div>
-      <a class="card wide onward" href="#work"><span><strong>Work</strong> <span class="soft">Three jobs, with the dates</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <div class="card wide how">
+        <h3>Decide what comes first</h3>
+        <p class="soft">I start with what helps most for the least work.</p>
+        <svg class="scene" id="order" viewBox="18 10 492 248" aria-hidden="true">
+          <rect class="berth" x="378" y="22" width="122" height="48" rx="15"/><rect class="berth" x="378" y="80" width="122" height="48" rx="15"/><rect class="berth" x="378" y="138" width="122" height="48" rx="15"/><rect class="berth" x="378" y="196" width="122" height="48" rx="15"/>
+          <g class="plate"><rect class="ink" x="196" y="128" width="136" height="9" rx="4.5"/><rect class="ink" x="257" y="134" width="14" height="22"/></g><rect class="box" x="206" y="152" width="116" height="96" rx="26"/><path class="dial" d="M228 222A36 36 0 0 1 300 222"/><path class="dial good" d="M282 190.8A36 36 0 0 1 300 222"/><g class="needle"><path d="M264 222V196"/><circle class="ink" cx="264" cy="222" r="6"/></g>
+          <g class="idea"><rect class="box" x="378" y="196" width="122" height="48" rx="15"/><path class="green-line" d="M394 213h28"/><path class="grey-line" d="M394 227h57"/><g class="place"><circle class="ink" cx="480" cy="220" r="14"/><text x="480" y="226.5">4</text></g></g>
+          <g class="idea"><rect class="box" x="378" y="22" width="122" height="48" rx="15"/><path class="green-line" d="M394 39h63"/><path class="grey-line" d="M394 53h20"/><g class="place"><circle class="blue" cx="480" cy="46" r="14"/><text x="480" y="52.5">1</text></g></g>
+          <g class="idea"><rect class="box" x="378" y="138" width="122" height="48" rx="15"/><path class="green-line" d="M394 155h22"/><path class="grey-line" d="M394 169h28"/><g class="place"><circle class="ink" cx="480" cy="162" r="14"/><text x="480" y="168.5">3</text></g></g>
+          <g class="idea"><rect class="box" x="378" y="80" width="122" height="48" rx="15"/><path class="green-line" d="M394 97h49"/><path class="grey-line" d="M394 111h30"/><g class="place"><circle class="ink" cx="480" cy="104" r="14"/><text x="480" y="110.5">2</text></g></g>
+          <rect class="chosen" pathLength="1" x="374" y="18" width="130" height="56" rx="19"/>
+        </svg>
+      </div>
+      <div class="card wide how">
+        <h3>Test and improve</h3>
+        <p class="soft">I change one thing, look at the result, then go again.</p>
+        <svg class="scene" id="round" viewBox="20 16 486 250" aria-hidden="true">
+          <path class="return" d="M398 236C398 268 104 268 104 232"/><path class="return" d="m96 240 8-9 8 9"/><path class="again" pathLength="1" d="M398 236C398 268 104 268 104 232"/>
+          <g class="app"><rect class="box" x="28" y="44" width="152" height="172" rx="22"/><circle class="blue" cx="50" cy="66" r="7"/><path class="grey-line" d="M68 66h38"/></g>
+          <path class="grey-line new" d="M50 154h108"/><path class="grey-line new" d="M50 170h72"/><g class="new"><rect class="soft-blue" x="46" y="86" width="116" height="52" rx="12"/><path class="blue-line" d="m60 126 22-22 16 14 14-12 34 20"/></g>
+          <rect class="plain" x="50" y="184" width="48" height="16" rx="8"/><g class="new"><rect class="green" x="46" y="182" width="116" height="22" rx="11"/><path class="check" d="m98 193 4 4 7.5-8.5"/></g>
+          <rect class="ink" x="124" y="24" width="58" height="34" rx="17"/><text class="version" x="153" y="47">v1</text><text class="version" x="153" y="47">v2</text><text class="version" x="153" y="47">v3</text>
+          <path class="gate" d="M236 92v22M236 166v22"/>
+          <rect class="box" x="306" y="26" width="192" height="196" rx="22"/>
+          <rect class="soft-blue column" x="328" y="162" width="36" height="40" rx="9"/><rect class="soft-blue column" x="384" y="120" width="36" height="82" rx="9"/><rect class="green column" x="440" y="76" width="36" height="126" rx="9"/>
+          <path class="ink-line trend" pathLength="1" d="M346 146 402 104"/><path class="ink-line trend" pathLength="1" d="M402 104 458 60"/>
+          <circle class="ink point" cx="346" cy="146" r="6"/><circle class="ink point" cx="402" cy="104" r="6"/>
+          <circle class="ink point" cx="458" cy="60" r="6"/>
+          <g class="win"><circle class="green" cx="458" cy="60" r="13"/><path class="check" d="m452.5 60 4 4 7-8"/></g>
+          <circle class="blue visitor" cx="236" cy="140" r="6"/><circle class="blue visitor" cx="236" cy="140" r="6"/><circle class="blue visitor" cx="236" cy="140" r="6"/><circle class="blue visitor" cx="236" cy="140" r="6"/><circle class="blue visitor" cx="236" cy="140" r="6"/><circle class="blue visitor" cx="236" cy="140" r="6"/>
+        </svg>
+      </div>
+      <a class="card wide onward" href="#work"><span><strong>Work</strong></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </section>
 
     <section class="hand" id="work" aria-labelledby="work-h">
@@ -184,7 +241,7 @@
         <p class="axis" aria-hidden="true"><span style="--m: 0">Oct 2025</span><span style="--m: 3">Jan 2026</span><span style="--m: 6">Apr</span><span style="--m: 9">Jul</span><span class="end">Now</span></p>
       </div>
       <div class="stack">
-      <article class="card split docpro" id="docpro">
+      <article class="card split" id="docpro">
         <header class="job c2">
           <span class="tile"><img src="assets/companies/docpro.webp" width="96" height="96" alt="" draggable="false"></span>
           <div class="who"><h3>Client Success Executive</h3><p><strong>DocPro Health Inc.</strong> <span>RCM Specialist</span></p></div>
@@ -194,8 +251,12 @@
           <p>I look after billing for medical practices: their questions, their claims and whatever is holding a payment up.</p>
           <p>Posting payments from insurers’ statements used to be done by hand, so I built a browser tool that does it. I’m extending it to a second platform now.</p>
           <p>I also write our step-by-step guides, run client follow-ups and train new people on the team.</p>
+          <div class="demo claims">
+            <div class="dots" id="dots" aria-hidden="true"></div>
+            <p><strong>More than <span id="resolved">93</span> of every 100</strong> denied claims I work on get resolved.</p>
+          </div>
         </div>
-        <div class="demo" id="posting">
+        <div class="demo">
           <ul class="post" aria-label="Sample statement">
             <li><i></i><span>Visit 1</span><b>$84.20</b></li>
             <li><i></i><span>Visit 2</span><b>$112.00</b></li>
@@ -206,10 +267,6 @@
           <p class="total"><span>Posted</span><output id="posted">$0.00</output></p>
           <button class="btn" type="button" id="post">Post the payments</button>
           <p class="note">A sketch of the tool, with made-up amounts.</p>
-        </div>
-        <div class="demo claims">
-          <div class="dots" id="dots" aria-hidden="true"></div>
-          <p><strong>More than 93 of every 100</strong> denied claims I work on get resolved.</p>
         </div>
         <ul class="chipline" aria-label="Used there"><li>Process mapping</li><li>Written guides</li><li>Workflow automation</li><li>Excel</li><li>MDLand</li></ul>
       </article>
@@ -238,6 +295,8 @@
         </div>
         <ul class="chipline" aria-label="Used there"><li>Excel</li><li>Data validation</li><li>Data analysis</li><li>Cross-checking</li><li>Databases</li></ul>
       </article>
+      <!-- The last card and the button to the next page move as one -->
+      <div class="last">
       <article class="card split" id="nineam">
         <header class="job c3">
           <span class="tile"><img src="assets/companies/9am.webp" width="96" height="96" alt="" draggable="false"></span>
@@ -259,8 +318,9 @@
         </div>
         <ul class="chipline" aria-label="Used there"><li>React</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
       </article>
+      <a class="card onward" href="#projects"><span><strong>Projects</strong></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
-      <a class="card wide onward" href="#projects"><span><strong>Projects</strong> <span class="soft">Eight things I built</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
     </section>
 
     <section class="hand" id="projects" aria-labelledby="projects-h">
@@ -290,28 +350,14 @@
       </article>
 
       <article class="card project feature" id="chatbot">
-        <div class="mini mini-path" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <!-- A sample chat (js/chat.js) -->
+        <div class="mini mini-chat" id="chat" aria-hidden="true"><b>I can’t sleep</b><b>That sounds tiring. What’s on your mind?</b></div>
         <h3><button type="button">Mental health support chatbot</button></h3>
         <p class="brief">My thesis, running on an ordinary computer.</p>
-        <div class="more split">
-          <div>
-            <p>I fine-tuned a small Llama 3.2 model on 6,310 conversations so that it runs with no graphics card. It checks a set of documents before it answers and flags messages that sound like a crisis.</p>
-            <p>It’s research, not a replacement for care.</p>
-            <p class="links"><a class="btn" href="https://github.com/himelpaul/Leveraging-Large-Language-Models-and-Deep-Learning-for-AI-Driven-Mental-Health-Support-System">Code</a></p>
-          </div>
-          <div class="demo">
-            <div class="chips" id="asks" role="group" aria-label="Choose a kind of message">
-              <button type="button" aria-pressed="true" data-end="Replies">An everyday question</button>
-              <button type="button" aria-pressed="false" data-end="Flags it">Sounds like a crisis</button>
-            </div>
-            <ol class="steps" id="steps">
-              <li>Reads the message</li>
-              <li>Checks for signs of a crisis</li>
-              <li>Looks through its documents</li>
-              <li>Replies</li>
-            </ol>
-            <p class="note">How it decides, simplified.</p>
-          </div>
+        <div class="more">
+          <p>I fine-tuned a small Llama 3.2 model on 6,310 conversations so that it runs with no graphics card. It checks a set of documents before it answers and flags messages that sound like a crisis.</p>
+          <p>It’s research, not a replacement for care. If you need someone now, <a href="https://findahelpline.com/countries/bd">find a helpline</a>.</p>
+          <p class="links"><a class="btn" href="https://github.com/himelpaul/Leveraging-Large-Language-Models-and-Deep-Learning-for-AI-Driven-Mental-Health-Support-System">Code</a></p>
         </div>
       </article>
 
@@ -463,22 +509,25 @@
       <div class="card wide head"><h2 id="education-h">Education</h2><p>2018 to 2026</p></div>
       <div class="card wide degree c1">
         <div class="degree-top">
-          <svg class="cap" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46"/><g class="hat"><path d="M48 28 80 42 48 56 16 42z"/><path class="line" d="M30 50v13c0 4 8 8 18 8s18-4 18-8V50"/><path class="line tassel" d="M80 42v20"/></g></svg>
+          <span class="crest"><img src="assets/schools/gub.webp" width="372" height="516" alt="Green University of Bangladesh logo" draggable="false"></span>
           <div><p class="year">2022 to 2026</p><h3>Green University of Bangladesh</h3><p class="soft">BSc in Computer Science and Engineering<br>CGPA 3.26 out of 4.00</p></div>
+          <svg class="cap" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46"/><g class="hat"><path d="M48 28 80 42 48 56 16 42z"/><path class="line" d="M30 50v13c0 4 8 8 18 8s18-4 18-8V50"/><path class="line tassel" d="M80 42v20"/></g></svg>
         </div>
         <div class="years">
           <p class="year-text" id="year-text" aria-live="polite"><b></b><span></span></p>
-          <input id="year" type="range" min="0" max="48" step="1" value="48" aria-label="Move through the four years">
+          <input class="slide" id="year" type="range" min="0" max="48" step="1" value="48" aria-label="Move through the four years">
           <div class="year-marks" aria-hidden="true"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
         </div>
       </div>
-      <article class="card school c2">
+      <article class="card wide school c2">
+        <span class="crest"><img src="assets/schools/kgc.webp" width="318" height="318" alt="Kurigram Government College logo" draggable="false"></span>
+        <div><p class="year">2020</p><h3>Kurigram Government College</h3><p class="soft">Higher Secondary Certificate<br>Science group</p></div>
         <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
-        <div><p class="year">2020</p><h3>Kurigram Government College</h3><p class="soft">Higher Secondary Certificate, Science<br>GPA 5.00 out of 5.00</p></div>
       </article>
-      <article class="card school c3">
+      <article class="card wide school c3">
+        <span class="crest"><img src="assets/schools/kcsc.webp" width="210" height="210" alt="Kurigram Collectorate School and College logo" draggable="false"></span>
+        <div><p class="year">2018</p><h3>Kurigram Collectorate School and College</h3><p class="soft">Secondary School Certificate<br>Science group</p></div>
         <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
-        <div><p class="year">2018</p><h3>Kurigram Collectorate School and College</h3><p class="soft">Secondary School Certificate, Science<br>GPA 5.00 out of 5.00</p></div>
       </article>
       <div class="card wide head sub"><h3>Achievements and certificates</h3></div>
       <article class="card wide paperwork space c2">
@@ -501,18 +550,29 @@
         </div>
         <button class="shot" type="button" data-view="edge" aria-label="Open the EDGE training certificate"><img src="assets/certificate-edge-small.webp" width="720" height="509" alt="" loading="lazy" draggable="false"></button>
       </article>
-      <div class="card track">
-        <svg viewBox="0 0 320 130" aria-hidden="true"><path id="lane" d="M6 104H92a24 24 0 0 0 24-24V50a24 24 0 0 1 24-24h40a24 24 0 0 1 24 24v30a24 24 0 0 0 24 24h86"/><circle id="runner" r="9" cx="6" cy="104"/></svg>
-        <p class="year">March 2023</p>
-        <h3>First of 15 teams</h3>
-        <p>My line-following robot won the Green University robotics competition.</p>
-      </div>
-      <div class="card award" id="award">
+      <!-- The robot, and a line it follows (js/robot.js) -->
+      <article class="card wide robot c1" id="robot">
+        <div>
+          <p class="year">March 2023</p>
+          <h3>First of 15 teams</h3>
+          <p>My line-following robot won the Green University robotics competition. It drives itself, with nobody steering.</p>
+          <p class="soft">Drag the points to bend its line, or tap the floor to speed it up.</p>
+        </div>
+        <div class="photos">
+          <img src="assets/robot-certificate.webp" width="960" height="720" alt="Himel receiving a certificate at the robotics event, with robots on the table" loading="lazy" draggable="false">
+          <img src="assets/robot-me.webp" width="720" height="959" alt="Himel holding the robot" loading="lazy" draggable="false">
+          <img src="assets/robot-top.webp" width="720" height="959" alt="The robot from above: a wooden base with two wheels, two circuit boards and coloured wires" loading="lazy" draggable="false">
+        </div>
+        <div class="road" id="road">
+          <svg aria-hidden="true"><path class="tape"/><g class="rover"><path class="base" d="M-30-15H18l9 6v18l-9 6h-48c-9-8-9-22 0-30z"/><rect class="wheel" x="-25" y="-26" width="25" height="9" rx="3"/><rect class="wheel" x="-25" y="17" width="25" height="9" rx="3"/><rect class="red" x="-20" y="-8" width="15" height="16" rx="2"/><rect class="blue" x="-1" y="-9" width="19" height="18" rx="2"/><path class="wire w1" d="M-10-6C-4-20 6-18 12-6"/><path class="wire w2" d="M-10 5C-4 17 8 16 14 5"/><path class="wire w3" d="M-13 0C-6-7 2 7 8 0"/><g class="eyes"><circle cx="25" cy="-8" r="2.2"/><circle cx="26" cy="-4" r="2.2"/><circle cx="26" cy="0" r="2.2"/><circle cx="26" cy="4" r="2.2"/><circle cx="25" cy="8" r="2.2"/></g></g></svg>
+        </div>
+      </article>
+      <div class="card award">
         <svg viewBox="0 0 320 130" aria-hidden="true"><rect x="62" y="6" width="196" height="118" rx="16"/><path pathLength="1" d="M88 38H190"/><path pathLength="1" d="M88 60H232"/><path pathLength="1" d="M88 82H176"/><g class="seal"><circle cx="222" cy="96" r="19"/><path pathLength="1" d="m213 96 6.5 6.5 12-13"/></g></svg>
         <h3>Employability Skills</h3>
         <p>The Job Ready program from the Wadhwani Foundation, on communication and working life.</p>
       </div>
-      <button class="card wide tongue" id="tongue" type="button">
+      <button class="card tongue" id="tongue" type="button">
         <span class="hello" aria-hidden="true"><b lang="bn">হ্যালো</b><b>Hello</b></span>
         <span><strong>Bangla and English</strong> <span class="soft">Bangla is my first language, and I work in English.</span></span>
       </button>
@@ -550,10 +610,11 @@
       <a class="card go chat" href="https://www.facebook.com/its.himelpaul23"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0" y="6" width="66" height="30" rx="15"/><circle cx="20" cy="21" r="3.5"/><circle cx="33" cy="21" r="3.5"/><circle cx="46" cy="21" r="3.5"/><rect class="answer" x="60" y="24" width="56" height="28" rx="14"/></svg><strong>Facebook</strong><span class="soft">facebook.com/its.himelpaul23</span></a>
       <a class="card go paper" href="assets/Himel_Paul_CV.pdf?v=1222"><svg viewBox="0 0 120 56" aria-hidden="true"><path pathLength="1" d="M3 8H58"/><path pathLength="1" d="M3 22H112"/><path pathLength="1" d="M3 35H98"/><path pathLength="1" d="M3 48H106"/></svg><strong>CV</strong><span class="soft">PDF</span></a>
       <div class="card wide clock">
-        <div><strong><time data-time></time></strong><span class="soft">My time, in Dhaka</span></div>
+        <div><strong><time data-time></time></strong><p><span data-date></span> <span class="soft">Dhaka, Bangladesh, GMT+6</span></p></div>
+        <div class="heaven" id="heaven" aria-hidden="true"><i class="sunny"></i><i class="moony"></i><i class="ground"></i></div>
         <div class="years">
           <p class="year-text" aria-live="polite"><b id="mine"></b> <span id="yours"></span></p>
-          <input id="hour" type="range" min="0" max="47" step="1" value="24" aria-label="Your time of day">
+          <input class="slide" id="hour" type="range" min="0" max="47" step="1" value="24" aria-label="Your time of day">
           <div class="year-marks" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span></div>
         </div>
       </div>
@@ -569,7 +630,11 @@
   <button class="btn dark-btn" type="button">Close</button>
 </dialog>
 
-<script src="js/cards.js?v=95fbb67" defer></script>
-<script src="js/demos.js?v=95fbb67" defer></script>
+<script src="js/cards.js?v=a7b2965" defer></script>
+<script src="js/landing.js?v=a7b2965" defer></script>
+<script src="js/about.js?v=a7b2965" defer></script>
+<script src="js/chat.js?v=a7b2965" defer></script>
+<script src="js/robot.js?v=a7b2965" defer></script>
+<script src="js/demos.js?v=a7b2965" defer></script>
 </body>
 </html>

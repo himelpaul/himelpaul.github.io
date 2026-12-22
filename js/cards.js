@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 860px)');
+  const mouse = matchMedia('(hover: hover)').matches && !calm.matches;
   const LAND = 'cubic-bezier(.22, 1.12, .32, 1)';
 
   const desk = document.querySelector('.desk');
@@ -14,7 +15,7 @@
   const names = ['about', 'work', 'projects', 'education', 'contact'];
   const hands = names.map($);
   const tabs = [...document.querySelectorAll('.tabs a')];
-  const bar = document.querySelector('.tabs');
+  const bar = document.querySelector('.tabs'), strip = document.querySelector('.bar');
 
   const letters = (el, tag) => {
     const out = [...el.textContent].map((ch, i) => {
@@ -78,10 +79,13 @@
     litBox = { top: r.top + y, h: r.height, n: -1 };
   }
   const foot = document.querySelector('.hero-foot');
+  // `soft` follows the scroll a moment behind it, so the card glides even when a mouse wheel jumps.
+  let soft = 0;
   function place() {
     const at0 = scrollY;
+    strip.classList.toggle('clear', onLanding() && at0 < 4); // the landing fills the whole window
     if (spot) {
-      const t = Math.min(1, Math.max(0, at0 / spot.run));
+      const t = Math.min(1, Math.max(0, soft / spot.run));
       const e = t * t * (3 - 2 * t);
       const k = spot.from.k + (1 - spot.from.k) * e;
       const natural = Math.max(spot.to.y, spot.run + spot.to.y - at0);
@@ -98,8 +102,15 @@
     }
   }
   let level = () => {};
-  let queued = false;
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); }); } }, { passive: true });
+  let gliding = 0, before = 0;
+  function glide(now) {
+    const gap = scrollY - soft, dt = Math.min(0.05, (now - before) / 1000);
+    before = now;
+    soft = calm.matches || Math.abs(gap) < 0.5 ? scrollY : soft + gap * (1 - Math.exp(-dt * 13));
+    place();
+    gliding = soft === scrollY ? 0 : requestAnimationFrame(glide);
+  }
+  addEventListener('scroll', () => { if (!gliding) { before = performance.now(); gliding = requestAnimationFrame(glide); } }, { passive: true });
   addEventListener('resize', () => { measure(); place(); });
 
   // Carry the profile card from wherever it was to wherever it now belongs.
@@ -118,7 +129,7 @@
     if (was.open !== is.open) [pane, rest0].forEach((el) => el.animate([{ opacity: was.open }, { opacity: is.open }], run));
   }
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.35 });
-  document.querySelectorAll('.claims, .hours, .award, .school').forEach((c) => seen.observe(c));
+  document.querySelectorAll('.claims, .hours, .award, .school, .chipline').forEach((c) => seen.observe(c));
 
   const awake = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('asleep', !e.isIntersecting)));
   document.querySelectorAll('.space, .cars, .orbit, .career, .degree').forEach((c) => { c.classList.add('asleep'); awake.observe(c); });
@@ -133,6 +144,31 @@
     hero.querySelector('.hero-foot').animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, delay: wait + 350, easing: LAND, fill: 'backwards' });
   }
 
+  /* ----- Work: the job cards stack. Each one stays while the next slides over it, and the last
+     one arrives together with the button to Projects. All three get the height of the tallest, so
+     that each covers the one before. Where that doesn't fit the window, the cards just scroll. ----- */
+  const stack = document.querySelector('.stack'), pile = [...stack.querySelectorAll('article')], after = stack.querySelector('.onward');
+  let size = '';
+  function fit() {
+    if (!stack.clientWidth) return;
+    const now = `${stack.clientWidth} ${root.clientHeight}`;
+    if (now !== size) { size = now; stack.classList.remove('stacked'); stack.style.removeProperty('--tall'); }
+    const css = getComputedStyle(root), tall = Math.max(...pile.map((c) => c.offsetHeight));
+    const need = parseFloat(css.getPropertyValue('--top')) + parseFloat(css.getPropertyValue('--low')) + tall + after.offsetHeight + 32;
+    stack.style.setProperty('--tall', `${tall}px`);
+    stack.classList.toggle('stacked', !phone.matches && need <= root.clientHeight);
+  }
+  const fitting = new ResizeObserver(fit);
+  pile.forEach((c) => fitting.observe(c));
+  addEventListener('resize', fit);
+  // Tabbing to something on a covered card brings that card back.
+  stack.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.stack > *');
+    if (!e.target.matches(':focus-visible')) return;
+    const next = pile[pile.indexOf(card) + 1];
+    if (next && next.getBoundingClientRect().top < e.target.getBoundingClientRect().bottom) scrollTo({ top: topFor(card), behavior: 'instant' });
+  });
+
   /* ----- Dealing ----- */
   let at = -1, turn = 0;
 
@@ -145,12 +181,28 @@
     const r = el.getBoundingClientRect();
     return { x: from.x - (r.left + r.width / 2), y: from.y - (r.top + r.height / 2) };
   };
-  const cardsOf = (hand) => [...hand.children].flatMap((c) => (c.matches('.stack') ? [...c.children] : [c]));
+  const cardsOf = (hand) => [...hand.children].flatMap((c) => (c.matches('.stack') ? [...pile, after] : [c]));
   const near = (el) => el.getBoundingClientRect().top < innerHeight + 40;
+
+  // Cards further down wait unseen, and come up once when the page reaches them.
+  const arrive = new IntersectionObserver((es) => es.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    arrive.unobserve(target);
+    target.classList.remove('late');
+    target.animate([{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }], { duration: 640, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+  }), { rootMargin: '0px 0px -5% 0px' });
+  function hold(cards) {
+    cards.forEach((c) => {
+      const late = !near(c) && !stack.contains(c);
+      c.classList.toggle('late', late);
+      if (late) arrive.observe(c); else arrive.unobserve(c);
+    });
+  }
 
   function deal(hand, wait = 0) {
     hand.classList.remove('settled', 'dealt');
     if (calm.matches) return hand.classList.add('settled', 'dealt');
+    hold(cardsOf(hand));
     const from = deckOrigin();
     const cards = cardsOf(hand);
     const moves = cards.map((c) => (near(c) ? offset(c, from) : null));
@@ -191,17 +243,17 @@
     hands.forEach((h, n) => h.classList.toggle('on', n === i));
     desk.dataset.at = hero.dataset.at = names[i];
     scrollTo(0, 0);
+    soft = 0;
     measure();
     place();
   }
 
-  async function show(i, { push = true, then } = {}) {
+  async function show(i, { push = true } = {}) {
     mark(i);
     if (push && location.hash !== `#${names[i]}`) try { history.pushState(null, '', `#${names[i]}`); } catch {}
     const mine = ++turn;
     if (i === at) {
       scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
-      then?.();
       return;
     }
     const old = hands[at];
@@ -217,8 +269,7 @@
     runs?.forEach((r) => r.cancel());
     words.forEach((w) => w.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); }));
     fly(was);
-    if (i) deal(hands[i], leaving ? 120 : 0); else greet(60);
-    then?.();
+    if (i) deal(hands[i], leaving ? 120 : 0); else { hold(cardsOf(hands[0])); greet(60); }
   }
 
   document.querySelectorAll('.onward').forEach((a) => a.addEventListener('click', (e) => {
@@ -227,11 +278,32 @@
     show(names.indexOf(a.getAttribute('href').slice(1)));
   }));
 
+  // Where the page has to be for a card to stand at the top. This reads the card's place in the
+  // layout, not where it is drawn. A job card may be held in place, so its own place is counted
+  // from the cards before it.
+  const topFor = (card) => {
+    let y = -parseFloat(getComputedStyle(card).scrollMarginTop);
+    const n = pile.indexOf(card);
+    if (n > -1) {
+      const gap = parseFloat(getComputedStyle(stack).rowGap);
+      for (const c of pile.slice(0, n)) y += c.offsetHeight + gap;
+      card = stack;
+    }
+    for (let o = card; o; o = o.offsetParent) y += o.offsetTop;
+    return y;
+  };
+  $('deck').addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]:not(.onward)');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    scrollTo({ top: topFor(document.querySelector(a.hash)), behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+
   /* ----- Section buttons: tap one, or press and slide along them ----- */
   let press = null, sliding = false;
   const slot = (x) => {
-    const a = tabs[0].getBoundingClientRect(), z = tabs[4].getBoundingClientRect();
-    return Math.max(0, Math.min(4, (x - a.left - a.width / 2) / ((z.left - a.left) / 4)));
+    const b = bar.getBoundingClientRect();
+    return Math.max(0, Math.min(4, (x - b.left) / b.width * 5 - 0.5));
   };
   tabs.forEach((t, i) => t.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -297,10 +369,10 @@
   buttons.forEach((b) => { b.hidden = false; b.addEventListener('click', () => rest(angle + 180, true)); });
   rest(0);
 
-  /* The photo: it leans away from the pointer a little, inside its circle. */
+  // The photo nods when a message has been sent.
   const img = photo.querySelector('img');
-  addEventListener('portrait', (e) => {
-    if (calm.matches || e.detail.mood !== 'happy') return;
+  addEventListener('sent', () => {
+    if (calm.matches) return;
     img.animate([{ transform: 'none' }, { transform: 'translateY(3%) scale(1.03)' }, { transform: 'translateY(-1%) scale(1.02)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
   });
 
@@ -315,14 +387,44 @@
     }, 5200);
   }
 
-  // Without a mouse, a project's drawing plays when its card reaches the middle of the screen.
-  if (!matchMedia('(hover: hover)').matches && !calm.matches) {
-    const middle = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
-    document.querySelectorAll('.project').forEach((p) => middle.observe(p));
+  // The drawings on the cards in view play by themselves, one after another.
+  if (!calm.matches) {
+    const drawn = [...document.querySelectorAll('.project, .go')], inView = new Set();
+    let playing = null;
+    const look = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target))), { threshold: 0.6 });
+    drawn.forEach((c) => look.observe(c));
+    const play = (c, on) => { c.classList.toggle('live', on); c.dispatchEvent(new CustomEvent('live', { detail: on })); };
+    setInterval(() => {
+      const next = drawn.filter((c) => inView.has(c) && !c.classList.contains('open') && !c.matches(':hover'));
+      if (playing) play(playing, false);
+      playing = next[(next.indexOf(playing) + 1) % next.length] ?? null;
+      if (playing) play(playing, true);
+    }, 1500);
+  }
+
+  // A mouse wheel moves a page in jumps. This eases each one out. Touchpads are smooth already.
+  if (mouse) {
+    let goal = 0, y = 0, set = 0, going = 0, last = 0;
+    const step = (now) => {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      y += (goal - y) * (1 - Math.exp(-dt * 8.5));
+      // Stop at the end, or when something else has moved the page.
+      if (Math.abs(scrollY - set) > 2 || Math.abs(goal - y) < 0.6) { going = 0; return; }
+      scrollTo({ top: y, behavior: 'instant' });
+      set = scrollY;
+      going = requestAnimationFrame(step);
+    };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.shiftKey || e.deltaX || !e.deltaY || e.wheelDeltaY % 120 !== 0 || e.target.closest('textarea, dialog')) return;
+      e.preventDefault();
+      if (!going) { goal = y = set = scrollY; last = performance.now(); going = requestAnimationFrame(step); }
+      goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + e.deltaY));
+    }, { passive: false });
   }
 
   // Buttons move a little toward the pointer.
-  if (matchMedia('(hover: hover)').matches && !calm.matches) {
+  if (mouse) {
     document.querySelectorAll('.btn').forEach((b) => {
       b.addEventListener('pointermove', (e) => {
         const r = b.getBoundingClientRect();
@@ -331,11 +433,18 @@
       });
       b.addEventListener('pointerleave', () => { b.style.removeProperty('--mx'); b.style.removeProperty('--my'); });
     });
-  }
 
-  // Cards that open something lean toward the pointer; headings thicken under it.
-  if (matchMedia('(hover: hover)').matches && !calm.matches) {
-    document.querySelectorAll('.project, .go, .school, .track, .award').forEach((c) => {
+    // The light on a card follows the pointer.
+    $('deck').addEventListener('pointermove', (e) => {
+      const c = e.target.closest('.card');
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--px', `${(e.clientX - r.left).toFixed()}px`);
+      c.style.setProperty('--py', `${(e.clientY - r.top).toFixed()}px`);
+    }, { passive: true });
+
+    // Cards that open something lean toward the pointer; headings rise under it.
+    document.querySelectorAll('.project, .go, .award, .tongue').forEach((c) => {
       c.classList.add('lean');
       c.addEventListener('pointermove', (e) => {
         const r = c.getBoundingClientRect(), hold = c.classList.contains('open') ? 0 : Math.min(1, 380 / r.width);
@@ -355,7 +464,8 @@
     });
   }
 
-  if (matchMedia('(hover: hover)').matches && !calm.matches) {
+  // On the landing the photo and name follow the pointer a little. Elsewhere only the card does.
+  if (mouse) {
     let boxes = null, last = null, waiting = false;
     const settle = () => {
       tilt.style.transform = '';
@@ -438,82 +548,20 @@
   projects.forEach((p) => { p.style.setProperty('--name', `card-${p.id}`); });
   const mark2 = () => projects.forEach((p) => p.querySelector('h3 button').setAttribute('aria-expanded', p.classList.contains('open')));
   mark2();
-  function openProject(p, yes = !p.classList.contains('open'), quiet = false) {
+  function openProject(p) {
+    const yes = !p.classList.contains('open');
     const flip = () => { projects.forEach((q) => q.classList.toggle('open', q === p && yes)); mark2(); };
     const tidy = () => {
-      const r = p.getBoundingClientRect(), top = phone.matches ? 12 : 88;
-      if (yes && (r.top < top || r.top > innerHeight * 0.55)) scrollBy({ top: r.top - top, behavior: calm.matches || quiet ? 'auto' : 'smooth' });
+      const top = topFor(p), below = top - scrollY;
+      if (yes && (below < 0 || below > innerHeight * 0.45)) scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
       if (yes) p.dispatchEvent(new CustomEvent('opened'));
     };
-    if (quiet || calm.matches || !document.startViewTransition) { flip(); tidy(); return; }
+    if (calm.matches || !document.startViewTransition) { flip(); tidy(); return; }
     root.classList.add('moving');
     const end = () => { root.classList.remove('moving'); tidy(); };
     document.startViewTransition(flip).finished.then(end, end);
   }
   projects.forEach((p) => p.querySelector('h3 button').addEventListener('click', () => openProject(p)));
-
-  /* ----- Home: a small pile of project cards ----- */
-  const pile = $('pile');
-  const slips = [...pile.children];
-  let order = slips.map((_, i) => i), busy = false;
-  const stack = () => order.forEach((s, n) => {
-    slips[s].style.setProperty('--n', n);
-    slips[s].classList.toggle('first', n === 0);
-    slips[s].tabIndex = n ? -1 : 0;
-    n ? slips[s].setAttribute('aria-hidden', 'true') : slips[s].removeAttribute('aria-hidden');
-  });
-  stack();
-  function nextSlip(way = 1) {
-    if (busy) return;
-    const top = slips[order[0]];
-    const under = () => {
-      order.push(order.shift());
-      top.classList.remove('away', 'held');
-      stack();
-      top.style.removeProperty('--x');
-      top.style.removeProperty('--a');
-      busy = false;
-    };
-    if (calm.matches) return under();
-    busy = true;
-    top.classList.remove('held');
-    top.classList.add('away');
-    top.style.setProperty('--x', `${way * 112}%`);
-    top.style.setProperty('--a', `${way * 9}deg`);
-    setTimeout(under, 270);
-  }
-  $('next').hidden = false;
-  $('next').addEventListener('click', () => nextSlip());
-  slips.forEach((s) => {
-    let grab = null, dragged = false;
-    s.addEventListener('dragstart', (e) => e.preventDefault());
-    s.addEventListener('pointerdown', (e) => { if (e.isPrimary && e.button === 0 && !busy) { grab = { x: e.clientX, id: e.pointerId }; dragged = false; } });
-    s.addEventListener('pointermove', (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const dx = e.clientX - grab.x;
-      if (!dragged && Math.abs(dx) > 6) { dragged = true; s.classList.add('held'); s.setPointerCapture(e.pointerId); }
-      if (dragged) { s.style.setProperty('--x', `${dx}px`); s.style.setProperty('--a', `${dx / 26}deg`); }
-    });
-    const end = (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const dx = e.clientX - grab.x;
-      grab = null;
-      if (!dragged) return;
-      if (Math.abs(dx) > 70 && e.type === 'pointerup') return nextSlip(Math.sign(dx));
-      s.classList.remove('held');
-      s.style.removeProperty('--x');
-      s.style.removeProperty('--a');
-    };
-    s.addEventListener('pointerup', end);
-    s.addEventListener('pointercancel', end);
-    s.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      if (dragged) { dragged = false; return; }
-      const p = $(s.dataset.open);
-      show(2, { then: () => openProject(p, true, true) });
-    });
-  });
 
   /* ----- Dark and white ----- */
   const theme = $('theme');
@@ -539,24 +587,22 @@
     document.startViewTransition(flip).finished.finally(() => root.classList.remove('swap'));
   });
 
-  /* ----- Dhaka time: only the digits that change roll over ----- */
-  const clocks = [...document.querySelectorAll('[data-time]')];
-  const dhaka = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', second: '2-digit' });
-  let shown = '';
+  /* ----- The time: Dhaka in full, and the other cities with their weekday where it differs ----- */
+  const clocks = document.querySelectorAll('[data-time]'), dates = document.querySelectorAll('[data-date]');
+  const clock = (timeZone, more) => {
+    const format = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', ...more });
+    return (now) => Object.fromEntries(format.formatToParts(now).map((p) => [p.type, p.value]));
+  };
+  const dhaka = clock('Asia/Dhaka', { second: '2-digit' });
+  const cities = [...document.querySelectorAll('[data-zone]')].map((el) => ({ el, read: clock(el.dataset.zone) }));
   function tick() {
-    const text = dhaka.format(new Date()).replace(/\s/g, '\u00a0');
-    if (text.length !== shown.length) {
-      clocks.forEach((t) => t.replaceChildren(...[...text].map((c) => Object.assign(document.createElement('i'), { textContent: c }))));
-    } else {
-      [...text].forEach((c, i) => {
-        if (c === shown[i]) return;
-        for (const t of clocks) {
-          t.children[i].textContent = c;
-          if (!calm.matches && t.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })) t.children[i].animate([{ transform: 'translateY(55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: LAND });
-        }
-      });
-    }
-    shown = text;
+    const now = new Date(), here = dhaka(now);
+    clocks.forEach((t) => { t.textContent = `${here.hour}:${here.minute}:${here.second}\u00a0${here.dayPeriod}`; });
+    dates.forEach((d) => { d.textContent = `${here.weekday}, ${here.day} ${here.month} ${here.year}`; });
+    cities.forEach(({ el, read }) => {
+      const there = read(now);
+      el.textContent = `${there.hour}:${there.minute}\u00a0${there.dayPeriod}${there.weekday === here.weekday ? '' : `, ${there.weekday}`}`;
+    });
     setTimeout(tick, 1000 - Date.now() % 1000 + 5);
   }
   tick();
@@ -576,7 +622,7 @@
       me.animate([{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }], { duration: 600, easing: LAND, fill: 'backwards' });
       flip(100);
     }
-    if (i) deal(hands[i], 500); else greet(620);
+    if (i) deal(hands[i], 500); else { hold(cardsOf(hands[0])); greet(620); }
   }
   const font = document.fonts ? document.fonts.load('650 40px "DM Sans"') : Promise.resolve();
   // Hold the first paint of the cards until the font is in, but never for long.

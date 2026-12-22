@@ -4,10 +4,28 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
   // Run something once, the first time its card is properly in view.
   const firstLook = (el, fn, at = 0.5) => {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(fn, 500); } }, { threshold: at });
     io.observe(el);
+  };
+
+  // Counts up once, when its card comes into view.
+  const countUp = (el, to, places = 0) => {
+    if (calm) return;
+    new IntersectionObserver((es, io) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      let t0 = 0;
+      requestAnimationFrame(function step(now) {
+        t0 ||= now;
+        const t = Math.min(1, (now - t0) / 1300);
+        el.textContent = (to * (1 - Math.pow(1 - t, 3))).toFixed(places);
+        if (t < 1) requestAnimationFrame(step);
+      });
+    }, { threshold: 0.35 }).observe(el.closest('.claims, .school'));
   };
 
   /* ----- About: the same twelve pieces as an interface, a chart and a group of people ----- */
@@ -45,6 +63,19 @@
     setStage([...stages.querySelectorAll('button')].indexOf(b));
   });
   new ResizeObserver(() => setStage(stage)).observe(shapes);
+  // They make room for the pointer.
+  if (!calm) {
+    const size = (p, k) => parseFloat(p.style.getPropertyValue(k));
+    shapes.addEventListener('pointermove', (e) => {
+      const r = shapes.getBoundingClientRect();
+      for (const p of pieces) {
+        const x = size(p, '--l') + size(p, '--wd') / 2 - e.clientX + r.left, y = size(p, '--t') + size(p, '--ht') / 2 - e.clientY + r.top;
+        const far = Math.hypot(x, y) || 1, push = 16 * Math.max(0, 1 - far / 130) / far;
+        p.style.translate = `${(x * push).toFixed(1)}px ${(y * push).toFixed(1)}px`;
+      }
+    });
+    shapes.addEventListener('pointerleave', () => pieces.forEach((p) => { p.style.translate = ''; }));
+  }
   firstLook($('shift'), () => {
     if (calm) return;
     auto = setInterval(() => { setStage((stage + 1) % 3); if (stage === 2) clearInterval(auto); }, 1500);
@@ -60,17 +91,26 @@
   }
   if (!calm) {
     const all = [...dots.children];
-    dots.addEventListener('pointermove', (e) => {
+    const cellAt = (e) => {
       const cols = getComputedStyle(dots).gridTemplateColumns.split(' ').length;
       const r = dots.getBoundingClientRect(), cell = r.width / cols;
-      const x = (e.clientX - r.left) / cell - 0.5, y = (e.clientY - r.top) / cell - 0.5;
+      return { cols, x: (e.clientX - r.left) / cell - 0.5, y: (e.clientY - r.top) / cell - 0.5 };
+    };
+    dots.addEventListener('pointermove', (e) => {
+      const { x, y, cols } = cellAt(e);
       all.forEach((d, i) => {
         const far = Math.hypot(i % cols - x, Math.floor(i / cols) - y);
         d.style.setProperty('--s', (1 + 0.62 * Math.max(0, 1 - far / 2.8)).toFixed(2));
       });
     });
     dots.addEventListener('pointerleave', () => all.forEach((d) => d.style.removeProperty('--s')));
+    // A tap sends a wave through them.
+    dots.addEventListener('click', (e) => {
+      const { x, y, cols } = cellAt(e);
+      all.forEach((d, i) => d.animate([{ scale: 1 }, { scale: 1.75 }, { scale: 0.8 }, { scale: 1 }], { duration: 520, delay: Math.hypot(i % cols - x, Math.floor(i / cols) - y) * 42, easing: 'ease-in-out' }));
+    });
   }
+  countUp($('resolved'), 93);
 
   /* ----- Work: how long, counted to this month ----- */
   const today = new Date(), career = $('career');
@@ -83,17 +123,28 @@
     const parts = [years && `${years} year${years > 1 ? 's' : ''}`, n % 12 && `${n % 12} month${n % 12 > 1 ? 's' : ''}`].filter(Boolean);
     el.textContent = `${parts.join(' ')} so far`;
   });
-  career.addEventListener('click', (e) => {
-    const a = e.target.closest('a');
-    if (!a) return;
-    e.preventDefault();
-    const card = document.querySelector(a.getAttribute('href')), stack = card.parentElement;
-    // The cards stick while scrolling, so work out the place from the ones above.
-    let y = stack.getBoundingClientRect().top + scrollY;
-    for (const c of stack.children) { if (c === card) break; y += c.offsetHeight + 16; }
-    scrollTo({ top: y - (matchMedia('(max-width: 860px)').matches ? 12 : 100), behavior: calm ? 'auto' : 'smooth' });
-    if (!calm) card.animate([{ scale: 1 }, { scale: 1.012 }, { scale: 1 }], { duration: 700, delay: 420, easing: 'ease-in-out' });
+
+  /* ----- Work: move along the three jobs month by month ----- */
+  const jobs = [...career.querySelectorAll('li')], rail = career.querySelector('.track-line');
+  const scrub = Object.assign(document.createElement('div'), { className: 'scrub', innerHTML: '<b></b>' });
+  scrub.setAttribute('aria-hidden', 'true');
+  career.append(scrub);
+  career.addEventListener('pointermove', (e) => {
+    const r = rail.getBoundingClientRect(), c = career.getBoundingClientRect(), part = (e.clientX - r.left) / r.width;
+    const on = part >= 0 && part <= 1, m = Math.min(total - 0.01, part * total);
+    career.classList.toggle('scrubbing', on);
+    jobs.forEach((j) => j.classList.toggle('running', on && m >= Number(j.style.getPropertyValue('--from')) && m < Number(j.style.getPropertyValue('--to'))));
+    if (!on) return;
+    const k = 9 + Math.floor(m);
+    scrub.style.setProperty('--x', `${(e.clientX - c.left).toFixed(1)}px`);
+    scrub.style.setProperty('--lean', part.toFixed(3));
+    scrub.firstElementChild.textContent = `${MONTHS[k % 12]} ${2025 + Math.floor(k / 12)}`;
   });
+  const unscrub = () => { career.classList.remove('scrubbing'); jobs.forEach((j) => j.classList.remove('running')); };
+  career.addEventListener('pointerleave', unscrub);
+  career.addEventListener('pointercancel', unscrub);
+
+  document.querySelectorAll('.chipline').forEach((l) => [...l.children].forEach((c, i) => c.style.setProperty('--i', i)));
 
   /* ----- Work: compare two sources ----- */
   const compare = $('compare'), rows = [...document.querySelectorAll('#match tbody tr')];
@@ -101,7 +152,7 @@
   compare.addEventListener('click', async () => {
     if (compare.disabled) return;
     compare.disabled = true;
-    rows.forEach((r) => { r.className = ''; });
+    rows.forEach((r) => { r.className = ''; const b = r.lastElementChild; b.textContent = b.dataset.was ?? b.textContent; });
     let odd = 0;
     for (const r of rows) {
       r.className = 'now-at';
@@ -111,6 +162,18 @@
       if (a !== b) odd++;
     }
     $('match-note').textContent = `${odd} of ${rows.length} doesn’t agree, so it gets checked again. Made-up numbers.`;
+    await sleep(900);
+    // The odd one is checked, and put right.
+    for (const r of rows.filter((q) => q.className === 'differs')) {
+      const [a, b] = r.querySelectorAll('td'), was = b.textContent;
+      if (!calm) r.animate([0, -6, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 420);
+      await sleep(420);
+      b.textContent = a.textContent;
+      r.className = 'same';
+      b.dataset.was = was;
+      if (!calm) b.animate([{ transform: 'translateY(-80%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.22, 1.3, .36, 1)' });
+    }
+    $('match-note').textContent = 'Checked and put right. Now both sources agree. Made-up numbers.';
     compare.disabled = false;
   });
 
@@ -136,6 +199,21 @@
   const post = $('post'), posted = $('posted'), lines = [...document.querySelectorAll('.post li')];
   const money = (n) => `$${n.toFixed(2)}`;
   firstLook(post, () => { if (!calm && !post.dataset.done) post.click(); }, 0.9);
+  // Each amount leaves its line and lands in the total.
+  async function carry(from) {
+    if (calm || !from.checkVisibility?.()) return;
+    const a = from.getBoundingClientRect(), b = posted.getBoundingClientRect(), chip = Object.assign(document.createElement('span'), { className: 'flying', textContent: from.textContent });
+    chip.setAttribute('aria-hidden', 'true');
+    document.body.append(chip);
+    const at = (r) => [r.right - chip.offsetWidth + 11, r.top + r.height / 2 - chip.offsetHeight / 2], [ax, ay] = at(a), [bx, by] = at(b);
+    await chip.animate([
+      { transform: `translate(${ax}px, ${ay}px) scale(.9)`, easing: 'cubic-bezier(.4, 0, .6, 1)' },
+      { transform: `translate(${(ax + bx) / 2 - 64}px, ${(ay + by) / 2}px) scale(1.12)`, easing: 'cubic-bezier(.4, 0, .5, 1)' },
+      { transform: `translate(${bx}px, ${by}px) scale(.9)` },
+    ], { duration: 460 }).finished;
+    chip.remove();
+    posted.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+  }
   post.addEventListener('click', async () => {
     if (post.disabled) return;
     if (post.dataset.done) {
@@ -149,6 +227,7 @@
     let sum = 0;
     for (const l of lines) {
       l.classList.add('ok');
+      await carry(l.lastElementChild);
       const to = sum + parseFloat(l.querySelector('b').textContent.slice(1));
       for (let k = 1; k <= 6; k++) { posted.textContent = money(sum + (to - sum) * k / 6); await sleep(38); }
       sum = to;
@@ -214,14 +293,27 @@
   drops.addEventListener('input', showCost);
   showCost();
 
+  // Two riders, each as fast as the orders they finish.
+  const RIDER = '<svg viewBox="0 0 38 22"><rect x="1" y="1" width="11" height="9" rx="2"/><path d="M4 12.5h13c.5 3 1.5 4 4 4h1.5c1.5 0 2.2-.8 2.6-2L28 3.5M28.5 3.5H24M26.6 9l4.2 8"/><circle cx="8.5" cy="17.5" r="3.4"/><circle cx="31" cy="17.5" r="3.4"/></svg>';
+  const race = Object.assign(document.createElement('div'), { className: 'race', innerHTML: `<i class="us">${RIDER}</i><i class="them">${RIDER}</i>` });
+  race.setAttribute('aria-hidden', 'true');
+  drops.after(race);
+  if (!calm) {
+    const ride = [...race.children].map((l) => l.firstElementChild.animate([{ left: '-44px' }, { left: '100%' }], { duration: 9600, iterations: Infinity }));
+    const pace = () => { ride[0].updatePlaybackRate(Number(drops.value)); ride[1].updatePlaybackRate(4); };
+    drops.addEventListener('input', pace);
+    pace();
+    new IntersectionObserver((es) => { const on = es.at(-1).isIntersecting; ride.forEach((r) => (on ? r.play() : r.pause())); }).observe(race);
+  }
+
   /* ----- QuickHire: filter ----- */
   const press = (group, on) => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === on));
-  const jobs = [...document.querySelectorAll('#jobs li')];
+  const listings = [...document.querySelectorAll('#jobs li')];
   $('chips').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     press($('chips'), b);
-    jobs.forEach((j) => {
+    listings.forEach((j) => {
       const out = !!b.dataset.kind && j.querySelector('em').textContent !== b.dataset.kind;
       j.classList.toggle('out', out);
       j.setAttribute('aria-hidden', out);
@@ -269,31 +361,6 @@
   $('secret').addEventListener('input', showHash);
   showHash();
 
-  /* ----- Chatbot: which way a message goes ----- */
-  const steps = [...$('steps').children];
-  let walk = 0;
-  async function route(crisis) {
-    const mine = ++walk;
-    steps.forEach((s) => s.classList.remove('on', 'passed'));
-    steps[3].textContent = crisis ? 'Shows emergency help, then replies' : 'Replies';
-    await sleep(140);
-    for (let i = 0; i < 4; i++) {
-      if (mine !== walk) return;
-      steps[i].classList.add('on');
-      await sleep(260);
-      if (mine !== walk) return;
-      if (i < 3) steps[i].classList.add('passed');
-      await sleep(300);
-    }
-  }
-  $('asks').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    press($('asks'), b);
-    route(b === $('asks').lastElementChild);
-  });
-  $('chatbot').addEventListener('opened', () => { press($('asks'), $('asks').firstElementChild); route(false); });
-
   /* ----- CipherX: the same three passes as cipher.cpp ----- */
   const swap = (text) => [...text].map((c) => {
     const lower = c.toLowerCase();
@@ -334,11 +401,11 @@
   }
   $('cipher').addEventListener('pointerenter', () => type(code));
   $('cipher').addEventListener('pointerleave', () => type(word));
+  $('cipher').addEventListener('live', (e) => type(e.detail ? code : word));
 
   /* ----- Education: four years, month by month ----- */
   const year = $('year');
   const EVENTS = [[0, 'Started the degree'], [13, 'Won the robotics competition'], [33, 'Started Python and Django training'], [36, 'Finished the 80 hours'], [44, 'NASA Space Apps, and an internship at 9AM Solution'], [48, 'Finished the degree']];
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function showYear() {
     const m = Number(year.value);
     year.style.setProperty('--at', `${m / 48 * 100}%`);
@@ -365,6 +432,35 @@
   year.addEventListener('pointerdown', () => cancelAnimationFrame(ride));
   year.addEventListener('keydown', () => cancelAnimationFrame(ride));
 
+  // The cap is thrown when it is tapped, and when the years are dragged to the end.
+  const scatter = (el) => {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.4;
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('i'), a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, f = 90 + Math.random() * 130, dx = Math.cos(a) * f, dy = Math.sin(a) * f;
+      b.className = 'bit';
+      b.style.cssText = `left:${x}px;top:${y}px;background:var(--${['c1', 'c2', 'c3', 'ink'][i % 4]})`;
+      if (i % 3 === 0) b.style.borderRadius = '50%';
+      document.body.append(b);
+      b.animate([
+        { transform: 'translate(0, 0) rotate(0deg) scale(.3)', opacity: 1, easing: 'cubic-bezier(.1, .7, .4, 1)' },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 300}deg) scale(1)`, opacity: 1, offset: 0.4, easing: 'cubic-bezier(.5, 0, .9, .6)' },
+        { transform: `translate(${dx * 1.5}px, ${dy + 260}px) rotate(${Math.random() * 720}deg) scale(.8)`, opacity: 0 },
+      ], { duration: 1300 + Math.random() * 500 }).finished.finally(() => b.remove());
+    }
+  };
+  const cap = document.querySelector('.cap'), hat = cap.querySelector('.hat');
+  const toss = () => {
+    if (calm) return;
+    hat.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 -34px', rotate: '-24deg', offset: 0.4 }, { translate: '0 3px', rotate: '4deg', offset: 0.8 }, { translate: '0 0', rotate: '0deg' }], { duration: 900, easing: 'cubic-bezier(.3, .8, .4, 1)' });
+    scatter(cap);
+  };
+  cap.addEventListener('click', toss);
+  let before = Number(year.value);
+  year.addEventListener('input', () => { const now = Number(year.value); if (now === 48 && before < 48) toss(); before = now; });
+  year.addEventListener('pointerdown', () => { before = Number(year.value); });
+
+  document.querySelectorAll('.gpa text').forEach((t) => countUp(t, 5, 2));
+
   const ticks = $('ticks');
   for (let i = 0; i < 80; i++) {
     const t = document.createElement('i');
@@ -377,183 +473,12 @@
   });
   ticks.addEventListener('pointerleave', () => [...ticks.children].forEach((t) => t.style.removeProperty('--h')));
 
-  /* ----- Education: the robot runs its track when the card is pointed at or opened ----- */
-  const lane = $('lane'), runner = $('runner'), track = document.querySelector('.track');
-  let raf = 0;
-  function run() {
-    if (raf || calm) return;
-    const all = lane.getTotalLength();
-    let t0 = 0;
-    raf = requestAnimationFrame(function step(now) {
-      t0 ||= now;
-      const t = Math.min(1, (now - t0) / 1900);
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const p = lane.getPointAtLength(all * eased);
-      runner.setAttribute('cx', p.x);
-      runner.setAttribute('cy', p.y);
-      raf = t < 1 ? requestAnimationFrame(step) : 0;
-    });
-  }
-  track.addEventListener('pointerenter', run);
   let arrived = false;
   new MutationObserver(() => {
     const here = $('education').classList.contains('settled');
-    if (here && !arrived) { setTimeout(rideYears, 500); setTimeout(run, 700); }
+    if (here && !arrived) setTimeout(rideYears, 500);
     arrived = here;
   }).observe($('education'), { attributes: true, attributeFilter: ['class'] });
-
-  /* ----- About: skills that float, bump into each other and can be thrown ----- */
-  const pool = $('pool'), kinds = $('kinds'), used = $('used');
-  const balls = [...pool.children].map((el) => ({ el, btn: el.firstElementChild, kind: Number(el.dataset.g), x: 0, y: 0, vx: 0, vy: 0, size: 1, want: 1 }));
-  let kind = 0, picked = null;
-  const small = matchMedia('(max-width: 620px)');
-  const wish = () => balls.forEach((o) => {
-    const mine = !kind || o.kind === kind;
-    o.el.classList.toggle('dim', !mine);
-    o.want = (small.matches ? 0.84 : 1) * (mine ? (kind ? 1.12 : 1) : 0.5) * (o === picked ? 1.22 : 1);
-  });
-  const sayUsed = (name, where) => {
-    const b = document.createElement('strong');
-    b.textContent = name;
-    used.replaceChildren(b, where ? `. ${where}.` : '');
-    if (!calm) used.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
-  };
-  function pick(o) {
-    picked?.btn.classList.remove('chosen');
-    picked = o;
-    push(o.x, o.y, 260, o);
-    o.btn.classList.add('chosen');
-    wish();
-    sayUsed(o.btn.dataset.name, o.btn.dataset.in);
-  }
-  // Sends the others away from one point.
-  function push(x, y, power, but) {
-    if (calm) return;
-    balls.forEach((o) => {
-      if (o === but) return;
-      const dx = o.x - x, dy = o.y - y, far = Math.hypot(dx, dy) || 1, f = power * Math.max(0, 1 - far / 260);
-      o.vx += dx / far * f; o.vy += dy / far * f;
-    });
-  }
-  let threw = false;
-  pool.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b && !threw) pick(balls.find((o) => o.btn === b));
-    threw = false;
-  });
-  kinds.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    kind = [...kinds.querySelectorAll('button')].indexOf(b);
-    kinds.style.setProperty('--at', kind);
-    press(kinds, b);
-    wish();
-  });
-  wish();
-  if (calm) used.textContent = 'Tap one to see where I used it.';
-  if (!calm) {
-    pool.classList.add('afloat');
-    const R0 = 45;
-    let W = 0, H = 0, running = 0, last = 0, clock = 0, mouse = null, grab = null;
-    const size = () => {
-      const w = pool.clientWidth;
-      if (!w || w === W) return;
-      const first = !W, k = w / (W || w);
-      pool.style.height = `${small.matches ? Math.round(Math.max(370, 184000 / w)) : 370}px`;
-      W = w; H = pool.clientHeight;
-      // The first time, they grow out of the middle and push each other into place.
-      if (first) balls.forEach((o, i) => { const a = i * 2.4, r = Math.sqrt((i + 0.5) / balls.length); o.x = W / 2 + Math.cos(a) * r * W * 0.2; o.y = H / 2 + Math.sin(a) * r * H * 0.2; o.vx = Math.cos(a) * 260; o.vy = Math.sin(a) * 120; o.size = 0.05; o.late = i * 0.035; });
-      else balls.forEach((o) => { o.x *= k; });
-      wish();
-    };
-    new ResizeObserver(size).observe(pool);
-    const step = (dt) => {
-      clock += dt;
-      balls.forEach((o, i) => {
-        if (o.late > 0) o.late -= dt; else o.size += (o.want - o.size) * Math.min(1, dt * 6);
-        if (o === grab?.o) return;
-        // A slow drift of its own, and a light pull to the middle for the group being shown.
-        o.vx += Math.cos(clock * 0.35 + i * 1.7) * 9 * dt;
-        o.vy += Math.sin(clock * 0.42 + i * 2.3) * 9 * dt;
-        if (kind && o.kind === kind) { o.vx += (W / 2 - o.x) * 0.9 * dt; o.vy += (H / 2 - o.y) * 1.3 * dt; }
-        if (mouse && !grab) {
-          const dx = o.x - mouse.x, dy = o.y - mouse.y, far = Math.hypot(dx, dy) || 1, r = R0 * o.size;
-          if (far > r && far < r + 70) { const f = (1 - (far - r) / 70) * 240 * dt; o.vx += dx / far * f; o.vy += dy / far * f; }
-          else if (far <= r) { o.vx *= 0.9; o.vy *= 0.9; }
-        }
-        const drag = Math.exp(-dt * 0.9);
-        o.vx *= drag; o.vy *= drag;
-        o.x += o.vx * dt; o.y += o.vy * dt;
-      });
-      for (let turns = 0; turns < 3; turns++) {
-        for (let a = 0; a < balls.length; a++) for (let b = a + 1; b < balls.length; b++) {
-          const p = balls[a], q = balls[b], dx = q.x - p.x, dy = q.y - p.y, far = Math.hypot(dx, dy) || 0.01, over = R0 * (p.size + q.size) - far;
-          if (over <= 0) continue;
-          const nx = dx / far, ny = dy / far, pin = grab?.o === p ? 0 : grab?.o === q ? 1 : 0.5;
-          p.x -= nx * over * pin; p.y -= ny * over * pin;
-          q.x += nx * over * (1 - pin); q.y += ny * over * (1 - pin);
-          const hit = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
-          if (hit < 0) { const k = hit * 0.85; p.vx += k * nx * pin * 1.6; p.vy += k * ny * pin * 1.6; q.vx -= k * nx * (1 - pin) * 1.6; q.vy -= k * ny * (1 - pin) * 1.6; }
-        }
-        balls.forEach((o) => {
-          const r = R0 * o.size;
-          if (o.x < r) { o.x = r; o.vx = Math.abs(o.vx) * 0.7; } else if (o.x > W - r) { o.x = W - r; o.vx = -Math.abs(o.vx) * 0.7; }
-          if (o.y < r) { o.y = r; o.vy = Math.abs(o.vy) * 0.7; } else if (o.y > H - r) { o.y = H - r; o.vy = -Math.abs(o.vy) * 0.7; }
-        });
-      }
-    };
-    const draw = () => balls.forEach((o) => { o.el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) scale(${o.size.toFixed(3)})`; });
-    const frame = (now) => {
-      const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
-      last = now;
-      if (W) { step(dt); draw(); }
-      running = requestAnimationFrame(frame);
-    };
-    // Runs only while it can be seen.
-    new IntersectionObserver((es) => {
-      const on = es.at(-1).isIntersecting;
-      if (on && !running) { size(); last = performance.now(); running = requestAnimationFrame(frame); }
-      if (!on) { cancelAnimationFrame(running); running = 0; }
-    }).observe(pool);
-    const shake = $('shake');
-    shake.hidden = false;
-    shake.addEventListener('click', () => {
-      balls.forEach((o) => { const a = Math.random() * 6.283, f = 420 + Math.random() * 380; o.vx += Math.cos(a) * f; o.vy += Math.sin(a) * f; });
-      shake.animate([0, -5, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 320);
-    });
-    const spot = (e) => { const r = pool.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    pool.addEventListener('dragstart', (e) => e.preventDefault());
-    pool.addEventListener('pointermove', (e) => {
-      const at = spot(e);
-      if (e.pointerType !== 'touch') mouse = at;
-      if (!grab || e.pointerId !== grab.id) return;
-      if (!grab.moved && Math.hypot(at.x - grab.from.x, at.y - grab.from.y) < 6) return;
-      if (!grab.moved) { grab.moved = true; pool.setPointerCapture(e.pointerId); }
-      const dt = Math.max(0.008, (e.timeStamp - grab.t) / 1000), nx = at.x - grab.dx, ny = at.y - grab.dy;
-      grab.o.vx = grab.o.vx * 0.5 + (nx - grab.o.x) / dt * 0.5;
-      grab.o.vy = grab.o.vy * 0.5 + (ny - grab.o.y) / dt * 0.5;
-      grab.o.x = nx; grab.o.y = ny; grab.t = e.timeStamp;
-    });
-    pool.addEventListener('pointerdown', (e) => {
-      const b = e.target.closest('button');
-      threw = false;
-      if (!b || !e.isPrimary || e.button) return;
-      const o = balls.find((q) => q.btn === b), at = spot(e);
-      grab = { o, id: e.pointerId, from: at, dx: at.x - o.x, dy: at.y - o.y, t: e.timeStamp, moved: false };
-      o.vx = o.vy = 0;
-    });
-    const letGo = (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const top = Math.hypot(grab.o.vx, grab.o.vy) / 1100;
-      if (top > 1) { grab.o.vx /= top; grab.o.vy /= top; }
-      threw = grab.moved;
-      grab = null;
-      if (threw) setTimeout(() => { threw = false; }, 80);
-    };
-    addEventListener('pointerup', letGo);
-    addEventListener('pointercancel', letGo);
-    pool.addEventListener('pointerleave', () => { mouse = null; });
-  }
 
   /* ----- Contact: the squares on the GitHub card ----- */
   const squares = document.querySelector('.squares svg');
@@ -570,15 +495,9 @@
   const fields = [...form.querySelectorAll('.field')].map((f) => ({ box: f, input: f.querySelector('input, textarea') }));
   const PROBLEMS = { name: 'Add your name.', email: 'Check your email address, so I can reply.', message: 'Write a message first.' };
   const fine = ({ input }) => input.value.trim() !== '' && input.checkValidity();
-  const portrait = (detail) => dispatchEvent(new CustomEvent('portrait', { detail }));
 
   fields.forEach((f) => {
-    f.input.addEventListener('input', () => {
-      if (fine(f)) f.box.classList.remove('bad');
-      // The portrait reads along as you type.
-      const r = f.input.getBoundingClientRect(), line = f.input.value.slice(0, f.input.selectionEnd ?? undefined).length % 48;
-      portrait({ x: r.left + r.width * line / 48, y: r.top + r.height / 2 });
-    });
+    f.input.addEventListener('input', () => { const ok = fine(f); f.box.classList.toggle('filled', ok); if (ok) f.box.classList.remove('bad'); });
   });
   function tell(text, message) {
     said.replaceChildren(text);
@@ -619,10 +538,11 @@
       $('sent-to').textContent = `Sent. Thanks, ${message.name.split(/\s+/)[0]}.`;
       $('sent-at').textContent = message.email;
       form.reset();
+      fields.forEach((f) => f.box.classList.remove('filled'));
       form.hidden = true;
       $('sent').hidden = false;
       $('sent').focus({ preventScroll: true });
-      portrait({ mood: 'happy' });
+      dispatchEvent(new Event('sent'));
     } catch {
       tell(stop.signal.aborted ? 'I can’t tell whether that reached me. To be sure, use email instead.' : 'That didn’t go through. Check your connection and try again.', message);
     } finally {
@@ -640,6 +560,9 @@
     const m = Number(hour.value) * 30, ahead = 360 + new Date().getTimezoneOffset(), mine = m + ahead;
     const day = mine < 0 ? ', the day before' : mine >= 1440 ? ', the next day' : '';
     hour.style.setProperty('--at', `${m / 1410 * 100}%`);
+    const part = (mine + 1440) % 1440 / 1440, high = -Math.cos(part * 2 * Math.PI);
+    $('heaven').style.setProperty('--day', part.toFixed(4));
+    $('heaven').style.setProperty('--dark', Math.max(0, Math.min(1, 0.5 - high * 2.2)).toFixed(3));
     $('mine').textContent = `${clockText((mine + 1440) % 1440)} for me${day}`;
     $('yours').textContent = ahead ? `when it’s ${clockText(m)} for you` : 'and for you. We share a time zone';
     hour.setAttribute('aria-valuetext', clockText(m));
@@ -674,6 +597,17 @@
   const shut = async () => { if (!viewer.open) return; await grow(true); viewer.close(); };
   viewer.addEventListener('click', shut);
   viewer.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+
+  // A certificate turns toward the pointer.
+  if (!calm && matchMedia('(hover: hover)').matches) document.querySelectorAll('.shot').forEach((s) => {
+    const pic = s.querySelector('img');
+    s.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      pic.style.transform = `rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(y * -12).toFixed(1)}deg) scale(1.03)`;
+    });
+    s.addEventListener('pointerleave', () => { pic.style.transform = ''; });
+  });
 
   /* ----- Education: say hello in two languages ----- */
   const tongue = $('tongue'), greetIn = () => tongue.classList.toggle('en');

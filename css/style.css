@@ -124,8 +124,9 @@ html:not(.js) .thumb { display: none; }
 .dark .rays { rotate: 60deg; scale: .3; opacity: 0; }
 
 /* ---------- Desk: one card on the left, the open hand on the right ---------- */
-.desk { width: min(100% - 48px, 1128px); margin: 0 auto; padding: var(--top) 0 64px; display: grid; grid-template-columns: 316px minmax(0, 1fr); gap: 16px; align-items: start; }
-.hand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.desk { width: min(100% - 48px, 1240px); margin: 0 auto; padding: var(--top) 0 64px; display: grid; grid-template-columns: var(--left, 316px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1200px) { .desk { --left: 344px; --gap: 20px; gap: 20px; } }
+.hand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap, 16px); }
 #projects { grid-auto-flow: dense; }
 .hand + .hand { margin-top: 80px; }
 .js .hand { display: none; margin: 0; scroll-margin-top: 100vh; }
@@ -148,18 +149,19 @@ h3 + .soft { margin-top: .2em; }
 .js .dealt h2 span { transition: transform .35s var(--glide); }
 
 /* ---------- The profile card ---------- */
-.me { --disc: 226px; position: sticky; top: var(--top); z-index: 2; perspective: 1300px; touch-action: pan-y; }
+.me { --disc: 204px; --edge: 24px; --step: 20px; position: sticky; top: var(--top); z-index: 2; perspective: 1300px; touch-action: pan-y; }
+@media (min-width: 1200px) { .me { --disc: 220px; } }
 .tilt { transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--glide); }
 .turner { position: relative; transform-style: preserve-3d; transform: rotateY(var(--turn, 0deg)); transition: transform .95s cubic-bezier(.3, 1.25, .4, 1); }
 .me.held .turner { transition: none; }
 .me.held { cursor: grabbing; }
-.side { position: relative; border-radius: var(--r); padding: 14px 14px 16px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.side { position: relative; border-radius: var(--r); padding: var(--edge); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .pane { position: absolute; inset: 0; border-radius: var(--r); background: var(--solid-pane); box-shadow: 0 0 0 1px var(--hair), 0 18px 36px -22px rgb(20 30 50 / .35); }
 .rest, .back > :not(.pane) { position: relative; }
 .js .back { position: absolute; inset: 0; transform: rotateY(180deg); }
 html:not(.js) .back { margin-top: 16px; }
 html:not(.js) [data-turn] { display: none; }
-.photo { position: relative; width: var(--disc); height: var(--disc); margin: 26px auto 0; border-radius: 50%; }
+.photo { position: relative; width: var(--disc); height: var(--disc); margin: 24px auto 0; border-radius: 50%; }
 .disc { position: absolute; inset: 0; border-radius: 50%; background: var(--blank); }
 /* Round below, open above, so the hair stands a little out of the circle */
 .cut { position: absolute; left: 0; right: 0; bottom: 0; height: 122%; overflow: hidden; border-radius: 0 0 calc(var(--disc) / 2) calc(var(--disc) / 2); }
@@ -167,20 +169,23 @@ html:not(.js) [data-turn] { display: none; }
 .orbit { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); fill: none; stroke: var(--c1); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 16 84; animation: spin 14s linear infinite; pointer-events: none; }
 .photo:hover .orbit { stroke: var(--c2); }
 @keyframes spin { to { transform: rotate(360deg); } }
-.front .big { font-size: 1.9rem; line-height: 1.1; letter-spacing: -.025em; padding: 0; margin: 20px 8px 0; }
-.front p { margin: 5px 8px 0; line-height: 1.4; }
+.front .big { font-size: 1.9rem; line-height: 1.1; letter-spacing: -.025em; padding: 0; margin: calc(var(--step) + 8px) 0 0; }
+.front p { margin: 8px 0 0; line-height: 1.5; }
+/* Three groups: who, when, and what to press. The gap between groups is --step, inside a group it is small. */
+.front .now { margin-top: var(--step); }
+.front .now + p { margin-top: 2px; }
 .now { font-weight: 600; font-variant-numeric: tabular-nums; }
 .now::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--green); vertical-align: 1px; animation: pulse 2.4s ease-in-out infinite; }
 .now .soft { font-weight: 400; }
-.cities { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 8px 0; padding-top: 10px; border-top: 1px solid var(--hair); line-height: 1.35; }
+.cities { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: var(--step) 0 0; padding-top: calc(var(--step) - 4px); border-top: 1px solid var(--hair); line-height: 1.5; }
 .cities dt { color: var(--soft); font-size: .92rem; }
 .cities dd { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pair { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 18px; }
+.pair { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: calc(var(--step) + 4px); }
 .back { display: flex; flex-direction: column; }
-.big { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; padding: 10px 8px 0; }
-.rows { flex: 1; padding-top: 12px; }
-.rows a { display: block; padding: 8px 8px 9px; text-decoration: none; border-top: 1px solid var(--hair); line-height: 1.35; transition: padding .35s var(--glide); }
-.rows a:hover { padding-left: 14px; }
+.big { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+.rows { flex: 1; padding-top: 14px; }
+.rows a { display: block; padding: var(--row, 11px) 0; text-decoration: none; border-top: 1px solid var(--hair); line-height: 1.35; transition: padding .35s var(--glide); }
+.rows a:hover { padding-left: 6px; }
 .rows span { display: block; color: var(--soft); font-size: .9rem; }
 .rows em { font-weight: 600; }
 
@@ -843,6 +848,8 @@ html:not(.js) .note-form { display: none; }
   .photos img { height: auto; aspect-ratio: 4 / 5; }
   .photos img:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 }
+/* Short phones: the turned card ends above the section buttons */
+@media (max-width: 860px) and (max-height: 760px) { .me { --edge: 16px; --step: 5px; --row: 6px; } }
 @media (max-width: 379px) {
   .bar { padding-inline: 8px; gap: 6px; }
   .tabs a { gap: 5px; font-size: .75rem; }
@@ -860,9 +867,12 @@ html:not(.js) .note-form { display: none; }
   .cars li { padding-block: 3px; }
 }
 /* Short laptop windows: keep the whole profile card in view */
-@media (min-width: 861px) and (max-height: 720px) {
+@media (min-width: 861px) and (max-height: 760px) {
   :root { --top: 86px; }
-  .me { --disc: max(120px, min(226px, calc(100vh - 510px))); }
+  .me { --disc: clamp(120px, calc(100vh - 514px), 204px); }
+}
+@media (min-width: 861px) and (max-height: 660px) {
+  .me { --edge: 18px; --step: 12px; --disc: clamp(104px, calc(100vh - 462px), 204px); --row: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

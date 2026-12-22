@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Himel Paul</title>
+<meta name="description" content="Himel Paul works in client success at DocPro Health and studied computer science. Work, projects and contact.">
+<meta name="theme-color" content="#ffffff" id="tint">
+<link rel="canonical" href="https://himelpaul.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://himelpaul.github.io/">
+<meta property="og:image" content="https://himelpaul.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Himel Paul, name and photo">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Himel Paul">
+<meta property="og:description" content="I work out why things get stuck, then fix the process behind them.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/himel.webp" as="image">
+<link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // White is the default. A visitor's own choice is remembered.
+  document.documentElement.classList.add('js');
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch {}
+</script>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to content</a>
+
+<div class="bar">
+  <nav class="tabs" aria-label="Sections">
+    <span class="thumb" aria-hidden="true"></span>
+    <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>About</a>
+    <a href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6A2 2 0 0 1 10.5 4h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>Work</a>
+    <a href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Projects</a>
+    <a href="#education"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9.5 9-4.5 9 4.5-9 4.5zM7 11.7V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.3M21 9.5V15"/></svg>Education</a>
+    <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>Contact</a>
+  </nav>
+  <button id="theme" type="button" hidden aria-label="Use dark mode">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <mask id="bite"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="25" cy="3" r="7" fill="#000"/></mask>
+      <circle class="sun" cx="12" cy="12" r="5" fill="currentColor" mask="url(#bite)"/>
+      <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g>
+    </svg>
+  </button>
+</div>
+
+<!-- Landing. The profile card sits between the two words, then moves to the left as you scroll. -->
+<header class="hero" id="hero">
+  <h1><span class="word">Himel</span> <span class="slot" id="slot" aria-hidden="true"></span> <span class="word">Paul</span></h1>
+  <div class="hero-foot">
+    <p class="lead">I work out why things get stuck, then fix the process behind them.</p>
+    <a class="down" href="#more" aria-label="More about me"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <ul class="facts">
+      <li>Client Success Executive, DocPro Health Inc.</li>
+      <li>BSc in Computer Science, Green University of Bangladesh</li>
+      <li class="now"><time data-time></time> <span class="soft">in Dhaka</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="desk">
+
+  <!-- The card on the left. It has a front and a back, and turns over. -->
+  <div class="me" id="me">
+    <div class="tilt">
+      <div class="turner">
+        <div class="side front">
+          <span class="pane" aria-hidden="true"></span>
+          <!-- The photo is a cut-out with a clear background. The circle behind it is .disc -->
+          <div class="photo" id="photo">
+            <span class="disc" aria-hidden="true"></span>
+            <svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="100"/></svg>
+            <span class="cut"><img src="assets/himel.webp" width="900" height="999" alt="Himel Paul" draggable="false"></span>
+          </div>
+          <div class="rest">
+            <p class="big">Himel Paul</p>
+            <p class="soft">Client Success Executive<br>DocPro Health Inc.</p>
+            <p class="now"><time data-time></time> <span class="soft">in Dhaka</span></p>
+            <div class="pair">
+              <a class="btn tint" href="assets/Himel_Paul_CV.pdf">CV</a>
+              <button class="btn dark-btn" type="button" data-turn hidden>Turn over</button>
+            </div>
+          </div>
+        </div>
+        <div class="side back" id="back">
+          <span class="pane" aria-hidden="true"></span>
+          <p class="big">Himel Paul</p>
+          <!-- More social links go in this list, one <li> each -->
+          <ul class="rows">
+            <li><a href="mailto:himelpaul23@gmail.com"><span>Email</span><em>himelpaul23@gmail.com</em></a></li>
+            <li><a href="tel:+8801326191292"><span>Phone</span><em>+8801326191292</em></a></li>
+            <li><a href="https://www.linkedin.com/in/himelpaul/"><span>LinkedIn</span><em>himelpaul</em></a></li>
+            <li><a href="https://github.com/himelpaul"><span>GitHub</span><em>himelpaul</em></a></li>
+            <li><a href="https://www.facebook.com/its.himelpaul23"><span>Facebook</span><em>its.himelpaul23</em></a></li>
+          </ul>
+          <button class="btn dark-btn" type="button" data-turn>Turn back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="-1">
+
+    <section class="hand" id="about" aria-label="About">
+      <div class="card wide lit" id="more">
+        <p class="lead small" id="lit">I started with interfaces, moved to data, and now I look after clients and their billing. The code still helps: when a task keeps repeating, I try to automate it.</p>
+      </div>
+      <div class="card shift" id="shift">
+        <div class="shapes" id="shapes" aria-hidden="true"></div>
+        <div class="segment" id="stages" role="group" aria-label="What I worked with">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" aria-pressed="true">Interfaces</button>
+          <button type="button" aria-pressed="false">Data</button>
+          <button type="button" aria-pressed="false">Clients</button>
+        </div>
+      </div>
+      <div class="card pile-card">
+        <div class="pile" id="pile">
+          <a class="slip" href="#projects" data-open="rolecall"><i class="mini mini-sign" aria-hidden="true"><svg viewBox="0 0 220 60"><path class="rule" d="M2 50H218"/><path class="pen" pathLength="1" d="M10 42C22 10 34 4 34 16S20 50 30 48 48 20 54 26 48 48 58 46 70 22 76 28 74 48 84 46 100 14 106 10 98 48 110 46 124 28 130 32 134 48 146 44 176 34 200 30"/></svg></i><strong>Rolecall</strong><span>Notices that show who has read them.</span></a>
+          <a class="slip" href="#projects" data-open="foodie"><i class="mini mini-bars" aria-hidden="true"><i></i><i></i></i><strong>Foodie vs Foodpanda</strong><span>Why one delivery costs more than the other.</span></a>
+          <a class="slip" href="#projects" data-open="quickhire"><i class="mini mini-rows" aria-hidden="true"><i></i><i></i><i></i></i><strong>QuickHire</strong><span>A job board with search, filters and an admin page.</span></a>
+          <a class="slip" href="#projects" data-open="chatbot"><i class="mini mini-path" aria-hidden="true"><i></i><i></i><i></i><i></i></i><strong>Mental health support chatbot</strong><span>My thesis, running on an ordinary computer.</span></a>
+          <a class="slip" href="#projects" data-open="cipher"><i class="mini mini-text" aria-hidden="true">$)-%,</i><strong>CipherX</strong><span>Scrambles a file in three passes, and back.</span></a>
+        </div>
+        <p class="pile-foot"><span>Eight projects</span><button type="button" class="link go-link" id="next" hidden>Next</button></p>
+      </div>
+      <div class="card wide skills">
+        <div class="skills-head">
+          <h3>What I work with</h3>
+          <div class="segment four" id="kinds" role="group" aria-label="Show">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" aria-pressed="true">All</button>
+            <button type="button" aria-pressed="false">Business</button>
+            <button type="button" aria-pressed="false">Code</button>
+            <button type="button" aria-pressed="false">Data</button>
+          </div>
+        </div>
+        <ul class="pool" id="pool">
+          <li class="long" data-g="1"><button type="button" data-name="Requirements" data-in="Asking clients what they need, at 9AM Solution" aria-label="Requirements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Requirements</span></button></li>
+          <li data-g="1"><button type="button" data-name="Processes" data-in="Payment posting at DocPro Health" aria-label="Processes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h4a3 3 0 0 1 3 3V14"/></svg><span>Processes</span></button></li>
+          <li class="long" data-g="1"><button type="button" data-name="Data analysis" data-in="Checking sources against each other, at Technonext" aria-label="Data analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Data analysis</span></button></li>
+          <li data-g="1"><button type="button" data-name="Guides" data-in="Step-by-step guides for the DocPro team" aria-label="Guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6"/></svg><span>Guides</span></button></li>
+          <li data-g="1"><button type="button" data-name="Agile" data-in="" aria-label="Agile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg><span>Agile</span></button></li>
+          <li data-g="1"><button type="button" data-name="Excel" data-in="DocPro Health and Technonext" aria-label="Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></svg><span>Excel</span></button></li>
+          <li data-g="1"><button type="button" data-name="Notion" data-in="" aria-label="Notion"><img src="assets/icons/notion.svg" width="28" height="28" alt="" draggable="false"><span>Notion</span></button></li>
+          <li data-g="1"><button type="button" data-name="Figma" data-in="" aria-label="Figma"><img src="assets/icons/figma.svg" width="28" height="28" alt="" draggable="false"><span>Figma</span></button></li>
+          <li data-g="2"><button type="button" data-name="HTML, CSS" data-in="Rexes Lab, and this site" aria-label="HTML, CSS"><img src="assets/icons/html5.svg" width="28" height="28" alt="" draggable="false"><span>HTML, CSS</span></button></li>
+          <li data-g="2"><button type="button" data-name="JavaScript" data-in="Rexes Lab, and this site" aria-label="JavaScript"><img src="assets/icons/javascript.svg" width="28" height="28" alt="" draggable="false"><span>JavaScript</span></button></li>
+          <li data-g="2"><button type="button" data-name="TypeScript" data-in="The car system at 9AM, and QuickHire" aria-label="TypeScript"><img src="assets/icons/typescript.svg" width="28" height="28" alt="" draggable="false"><span>TypeScript</span></button></li>
+          <li data-g="2"><button type="button" data-name="React" data-in="The car system at 9AM, QuickHire and Rolecall" aria-label="React"><img src="assets/icons/react.svg" width="28" height="28" alt="" draggable="false"><span>React</span></button></li>
+          <li data-g="2"><button type="button" data-name="Next.js" data-in="QuickHire" aria-label="Next.js"><img src="assets/icons/nextjs.svg" width="28" height="28" alt="" draggable="false"><span>Next.js</span></button></li>
+          <li data-g="2"><button type="button" data-name="Tailwind" data-in="The car system at 9AM, QuickHire and Rolecall" aria-label="Tailwind"><img src="assets/icons/tailwindcss.svg" width="28" height="28" alt="" draggable="false"><span>Tailwind</span></button></li>
+          <li data-g="2"><button type="button" data-name="Node.js" data-in="QuickHire" aria-label="Node.js"><img src="assets/icons/nodejs.svg" width="28" height="28" alt="" draggable="false"><span>Node.js</span></button></li>
+          <li data-g="2"><button type="button" data-name="Java" data-in="MyMed" aria-label="Java"><img src="assets/icons/java.svg" width="28" height="28" alt="" draggable="false"><span>Java</span></button></li>
+          <li data-g="2"><button type="button" data-name="C++" data-in="CipherX" aria-label="C++"><img src="assets/icons/cplusplus.svg" width="28" height="28" alt="" draggable="false"><span>C++</span></button></li>
+          <li data-g="2"><button type="button" data-name="Git" data-in="Every project here" aria-label="Git"><img src="assets/icons/git.svg" width="28" height="28" alt="" draggable="false"><span>Git</span></button></li>
+          <li data-g="2"><button type="button" data-name="Linux" data-in="" aria-label="Linux"><img src="assets/icons/linux.svg" width="28" height="28" alt="" draggable="false"><span>Linux</span></button></li>
+          <li data-g="3"><button type="button" data-name="Python" data-in="Rolecall, my thesis and the risk predictor" aria-label="Python"><img src="assets/icons/python.svg" width="28" height="28" alt="" draggable="false"><span>Python</span></button></li>
+          <li data-g="3"><button type="button" data-name="Django" data-in="The risk predictor, and 80 hours of training" aria-label="Django"><img src="assets/icons/django.svg" width="28" height="28" alt="" draggable="false"><span>Django</span></button></li>
+          <li data-g="3"><button type="button" data-name="PostgreSQL" data-in="Rolecall" aria-label="PostgreSQL"><img src="assets/icons/postgresql.svg" width="28" height="28" alt="" draggable="false"><span>PostgreSQL</span></button></li>
+          <li data-g="3"><button type="button" data-name="MySQL" data-in="Rexes Lab" aria-label="MySQL"><img src="assets/icons/mysql.svg" width="28" height="28" alt="" draggable="false"><span>MySQL</span></button></li>
+          <li data-g="3"><button type="button" data-name="MongoDB" data-in="QuickHire" aria-label="MongoDB"><img src="assets/icons/mongodb.svg" width="28" height="28" alt="" draggable="false"><span>MongoDB</span></button></li>
+          <li data-g="3"><button type="button" data-name="PyTorch" data-in="My thesis chatbot" aria-label="PyTorch"><img src="assets/icons/pytorch.svg" width="28" height="28" alt="" draggable="false"><span>PyTorch</span></button></li>
+          <li class="long" data-g="3"><button type="button" data-name="Transformers" data-in="My thesis chatbot" aria-label="Transformers"><img src="assets/icons/huggingface.svg" width="28" height="28" alt="" draggable="false"><span>Transformers</span></button></li>
+          <li class="long" data-g="3"><button type="button" data-name="scikit-learn" data-in="The risk predictor" aria-label="scikit-learn"><img src="assets/icons/scikitlearn.svg" width="28" height="28" alt="" draggable="false"><span>scikit-learn</span></button></li>
+          <li data-g="3"><button type="button" data-name="AI tools" data-in="Claude, ChatGPT and Gemini" aria-label="AI tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5"/></svg><span>AI tools</span></button></li>
+        </ul>
+        <div class="skills-foot"><p class="used" id="used" aria-live="polite">Tap one to see where I used it, or drag it around.</p><button class="btn" type="button" id="shake" hidden>Shake</button></div>
+      </div>
+      <a class="card wide onward" href="#work"><span><strong>Work</strong> <span class="soft">Three jobs, with the dates</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="hand" id="work" aria-labelledby="work-h">
+      <div class="card wide head"><h2 id="work-h">Work</h2></div>
+      <div class="card wide career" id="career" style="--months: 15">
+        <ol>
+          <li class="c2" style="--from: 6; --to: 15"><a href="#docpro"><span class="who"><strong>Client Success Executive</strong><em>DocPro Health Inc.</em></span><span class="track-line"><i class="on"><b data-long="2026-04">9 months so far</b></i></span></a></li>
+          <li class="c1" style="--from: 4; --to: 7"><a href="#technonext"><span class="who"><strong>Data Optimizer</strong><em>Technonext Software</em></span><span class="track-line"><i><b>3 months</b></i></span></a></li>
+          <li class="c3" style="--from: 0; --to: 3"><a href="#nineam"><span class="who"><strong>Frontend Developer Intern</strong><em>9AM Solution</em></span><span class="track-line"><i><b>3 months</b></i></span></a></li>
+        </ol>
+        <p class="axis" aria-hidden="true"><span style="--m: 0">Oct 2025</span><span style="--m: 3">Jan 2026</span><span style="--m: 6">Apr</span><span style="--m: 9">Jul</span><span class="end">Now</span></p>
+      </div>
+      <div class="stack">
+      <article class="card split docpro" id="docpro">
+        <header class="job c2">
+          <span class="tile"><img src="assets/companies/docpro.webp" width="96" height="96" alt="" draggable="false"></span>
+          <div class="who"><h3>Client Success Executive</h3><p><strong>DocPro Health Inc.</strong> <span>RCM Specialist</span></p></div>
+          <p class="when"><strong>April 2026 to now</strong><span data-long="2026-04">9 months so far</span></p>
+        </header>
+        <div>
+          <p>I look after billing for medical practices: their questions, their claims and whatever is holding a payment up.</p>
+          <p>Posting payments from insurers’ statements used to be done by hand, so I built a browser tool that does it. I’m extending it to a second platform now.</p>
+          <p>I also write our step-by-step guides, run client follow-ups and train new people on the team.</p>
+        </div>
+        <div class="demo" id="posting">
+          <ul class="post" aria-label="Sample statement">
+            <li><i></i><span>Visit 1</span><b>$84.20</b></li>
+            <li><i></i><span>Visit 2</span><b>$112.00</b></li>
+            <li><i></i><span>Visit 3</span><b>$46.75</b></li>
+            <li><i></i><span>Visit 4</span><b>$158.30</b></li>
+            <li><i></i><span>Visit 5</span><b>$71.10</b></li>
+          </ul>
+          <p class="total"><span>Posted</span><output id="posted">$0.00</output></p>
+          <button class="btn" type="button" id="post">Post the payments</button>
+          <p class="note">A sketch of the tool, with made-up amounts.</p>
+        </div>
+        <div class="demo claims">
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <p><strong>More than 93 of every 100</strong> denied claims I work on get resolved.</p>
+        </div>
+        <ul class="chipline" aria-label="Used there"><li>Process mapping</li><li>Written guides</li><li>Workflow automation</li><li>Excel</li><li>MDLand</li></ul>
+      </article>
+      <article class="card split" id="technonext">
+        <header class="job c1">
+          <span class="tile"><img src="assets/companies/technonext.webp" width="96" height="96" alt="" draggable="false"></span>
+          <div class="who"><h3>Data Optimizer</h3><p><strong>Technonext Software</strong></p></div>
+          <p class="when"><strong>February to April 2026</strong><span>3 months</span></p>
+        </header>
+        <div>
+          <p>I pulled data from several platforms and checked each source against the others, so the reports built on it could be trusted.</p>
+          <p>I worked mostly in Excel: extracting, comparing and cross-checking.</p>
+        </div>
+        <div class="demo">
+          <table class="match" id="match">
+            <thead><tr><th scope="col">Item</th><th scope="col">Source A</th><th scope="col">Source B</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Orders</th><td>1,204</td><td>1,204</td></tr>
+              <tr><th scope="row">Returns</th><td>86</td><td>68</td></tr>
+              <tr><th scope="row">Refunds</th><td>41</td><td>41</td></tr>
+              <tr><th scope="row">Stock</th><td>9,350</td><td>9,350</td></tr>
+            </tbody>
+          </table>
+          <button class="btn" type="button" id="compare">Compare the sources</button>
+          <p class="note" id="match-note" aria-live="polite">A sketch, with made-up numbers.</p>
+        </div>
+        <ul class="chipline" aria-label="Used there"><li>Excel</li><li>Data validation</li><li>Data analysis</li><li>Cross-checking</li><li>Databases</li></ul>
+      </article>
+      <article class="card split" id="nineam">
+        <header class="job c3">
+          <span class="tile"><img src="assets/companies/9am.webp" width="96" height="96" alt="" draggable="false"></span>
+          <div class="who"><h3>Frontend Developer Intern</h3><p><strong>9AM Solution</strong></p></div>
+          <p class="when"><strong>October to December 2025</strong><span>3 months</span></p>
+        </header>
+        <div>
+          <p>I built parts of a car management system in React, TypeScript and Tailwind CSS.</p>
+          <p>I also talked with clients about what they needed from it, and took their feedback back to the team.</p>
+        </div>
+        <div class="demo">
+          <ul class="cars" id="cars">
+            <li><span>Sedan</span><button type="button" data-s="0">Available</button><i class="lane" aria-hidden="true"><svg viewBox="0 0 44 22"><path d="M4 15v-3.5c0-1.3.9-2.3 2.2-2.5l5.3-.8 4.7-4C17 3.5 18 3 19.2 3h7.6c1.2 0 2.3.5 3.1 1.4l3.9 4.3 4.4.9c1.1.2 1.8 1.2 1.8 2.3V15a1.5 1.5 0 0 1-1.5 1.5h-33A1.5 1.5 0 0 1 4 15z"/><circle cx="12" cy="17" r="3.6"/><circle cx="32" cy="17" r="3.6"/></svg></i></li>
+            <li><span>Pickup</span><button type="button" data-s="1">Booked</button><i class="lane" aria-hidden="true"><svg viewBox="0 0 44 22"><path d="M4 15v-3.5c0-1.3.9-2.3 2.2-2.5l5.3-.8 4.7-4C17 3.5 18 3 19.2 3h7.6c1.2 0 2.3.5 3.1 1.4l3.9 4.3 4.4.9c1.1.2 1.8 1.2 1.8 2.3V15a1.5 1.5 0 0 1-1.5 1.5h-33A1.5 1.5 0 0 1 4 15z"/><circle cx="12" cy="17" r="3.6"/><circle cx="32" cy="17" r="3.6"/></svg></i></li>
+            <li><span>Microbus</span><button type="button" data-s="2">In service</button><i class="lane" aria-hidden="true"><svg viewBox="0 0 44 22"><path d="M4 15v-3.5c0-1.3.9-2.3 2.2-2.5l5.3-.8 4.7-4C17 3.5 18 3 19.2 3h7.6c1.2 0 2.3.5 3.1 1.4l3.9 4.3 4.4.9c1.1.2 1.8 1.2 1.8 2.3V15a1.5 1.5 0 0 1-1.5 1.5h-33A1.5 1.5 0 0 1 4 15z"/><circle cx="12" cy="17" r="3.6"/><circle cx="32" cy="17" r="3.6"/></svg></i></li>
+          </ul>
+          <p class="tally" id="tally" aria-live="polite"></p>
+          <p class="note">A sketch, with sample cars. Tap a status to change it.</p>
+        </div>
+        <ul class="chipline" aria-label="Used there"><li>React</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
+      </article>
+      </div>
+      <a class="card wide onward" href="#projects"><span><strong>Projects</strong> <span class="soft">Eight things I built</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="hand" id="projects" aria-labelledby="projects-h">
+      <div class="card wide head"><h2 id="projects-h">Projects</h2><p>Tap a card to open it</p></div>
+
+      <article class="card project feature" id="foodie">
+        <div class="mini mini-bars" aria-hidden="true"><i></i><i></i></div>
+        <h3><button type="button">Foodie vs Foodpanda</button></h3>
+        <p class="brief">Why one delivery costs more than the other.</p>
+        <div class="more split">
+          <div>
+            <p>Why does Foodie lose to Foodpanda on price? My answer is that it comes down to how many orders a rider finishes in an hour.</p>
+            <p>So the plan is fewer zones, one flat fee in each, offers that restaurants fund, and a membership.</p>
+            <p class="links"><a class="btn tint" href="https://himelpaul.github.io/foodie-vs-foodpanda/">Open the prototype</a> <a class="btn" href="https://github.com/himelpaul/foodie-vs-foodpanda">Code</a></p>
+          </div>
+          <form class="demo">
+            <label for="drops">Orders one Foodie rider finishes in an hour: <output id="drops-out" for="drops">1.6</output></label>
+            <input id="drops" type="range" min="1" max="4.5" step="0.1" value="1.6">
+            <dl class="bars">
+              <div><dt>Foodie</dt><dd><i id="bar-us"></i><b id="cost-us">Tk 91</b></dd></div>
+              <div><dt>Foodpanda</dt><dd><i id="bar-them"></i><b>Tk 53</b></dd></div>
+            </dl>
+            <p class="verdict" id="verdict" aria-live="polite">Each delivery costs Foodie Tk 38 more.</p>
+            <p class="note">Cost of one delivery. The figures are illustrative.</p>
+          </form>
+        </div>
+      </article>
+
+      <article class="card project feature" id="chatbot">
+        <div class="mini mini-path" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h3><button type="button">Mental health support chatbot</button></h3>
+        <p class="brief">My thesis, running on an ordinary computer.</p>
+        <div class="more split">
+          <div>
+            <p>I fine-tuned a small Llama 3.2 model on 6,310 conversations so that it runs with no graphics card. It checks a set of documents before it answers and flags messages that sound like a crisis.</p>
+            <p>It’s research, not a replacement for care.</p>
+            <p class="links"><a class="btn" href="https://github.com/himelpaul/Leveraging-Large-Language-Models-and-Deep-Learning-for-AI-Driven-Mental-Health-Support-System">Code</a></p>
+          </div>
+          <div class="demo">
+            <div class="chips" id="asks" role="group" aria-label="Choose a kind of message">
+              <button type="button" aria-pressed="true" data-end="Replies">An everyday question</button>
+              <button type="button" aria-pressed="false" data-end="Flags it">Sounds like a crisis</button>
+            </div>
+            <ol class="steps" id="steps">
+              <li>Reads the message</li>
+              <li>Checks for signs of a crisis</li>
+              <li>Looks through its documents</li>
+              <li>Replies</li>
+            </ol>
+            <p class="note">How it decides, simplified.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card project" id="quickhire">
+        <div class="mini mini-rows" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3><button type="button">QuickHire</button></h3>
+        <p class="brief">A job board with search, filters and an admin page.</p>
+        <div class="more split">
+          <div>
+            <p>A job board where people search and filter listings and apply, with an admin page to post and remove jobs. Built with Next.js, Express and MongoDB.</p>
+            <p class="links"><a class="btn tint" href="https://quickhire-jobs.vercel.app/">Open the site</a> <a class="btn" href="https://github.com/himelpaul/QuickHire">Code</a></p>
+          </div>
+          <div class="demo">
+            <div class="chips" id="chips" role="group" aria-label="Filter the sample listings">
+              <button type="button" aria-pressed="true" data-kind="">All</button>
+              <button type="button" aria-pressed="false" data-kind="Design">Design</button>
+              <button type="button" aria-pressed="false" data-kind="Engineering">Engineering</button>
+              <button type="button" aria-pressed="false" data-kind="Marketing">Marketing</button>
+            </div>
+            <ul class="jobs" id="jobs">
+              <li><div><span>Product designer</span><em>Design</em></div></li>
+              <li><div><span>Frontend developer</span><em>Engineering</em></div></li>
+              <li><div><span>Content writer</span><em>Marketing</em></div></li>
+              <li><div><span>Brand designer</span><em>Design</em></div></li>
+              <li><div><span>Backend developer</span><em>Engineering</em></div></li>
+            </ul>
+            <p class="note">Sample listings.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card project" id="rolecall">
+        <div class="mini mini-sign" aria-hidden="true"><svg viewBox="0 0 220 60"><path class="rule" d="M2 50H218"/><path class="pen" pathLength="1" d="M10 42C22 10 34 4 34 16S20 50 30 48 48 20 54 26 48 48 58 46 70 22 76 28 74 48 84 46 100 14 106 10 98 48 110 46 124 28 130 32 134 48 146 44 176 34 200 30"/></svg></div>
+        <h3><button type="button">Rolecall</button></h3>
+        <p class="brief">Notices that show who has read them.</p>
+        <div class="more split">
+          <div>
+            <p>An admin sends a notice to the roles they choose. When someone reads it, their name is signed next to it, live.</p>
+            <p>The full version runs on React, FastAPI, PostgreSQL and WebSockets. The live demo has no server, so its notices stay in your own browser.</p>
+            <p class="links"><a class="btn tint" href="https://himelpaul.github.io/Rolecall/">Open the demo</a> <a class="btn" href="https://github.com/himelpaul/Rolecall">Code</a></p>
+          </div>
+          <div class="demo">
+            <p class="ask" id="ask">Who should get it?</p>
+            <div class="chips" id="roles" role="group" aria-labelledby="ask">
+              <button type="button" aria-pressed="true" data-role="Billing">Billing</button>
+              <button type="button" aria-pressed="true" data-role="Support">Support</button>
+              <button type="button" aria-pressed="false" data-role="Managers">Managers</button>
+            </div>
+            <p class="notice">The office closes at 3 PM on Thursday.</p>
+            <ul class="signed" id="signed" aria-live="polite"></ul>
+            <button class="btn" type="button" id="send">Send the notice</button>
+            <p class="note">Sample names.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card project" id="forest">
+        <div class="mini mini-trees" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3><button type="button">Mental health risk predictor</button></h3>
+        <p class="brief">A short form, answered by two hundred small trees.</p>
+        <div class="more split">
+          <div>
+            <p>People answer questions about their work and background, and a model trained on survey answers says whether they might want support. It’s a random forest, so two hundred small decision trees each vote.</p>
+            <p>I built it with Django and scikit-learn as a study project. It’s not a diagnosis.</p>
+            <p class="links"><a class="btn" href="https://github.com/himelpaul/Mental-Health-Risk-Prediction">Code</a></p>
+          </div>
+          <div class="demo">
+            <div class="trees" id="trees" aria-hidden="true"></div>
+            <p class="votes"><span><b id="ayes">0</b> say yes</span><span><b id="nays">0</b> say no</span></p>
+            <button class="btn" type="button" id="vote">Let them vote</button>
+            <p class="note">How the vote works, with random votes.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card project" id="cipher">
+        <div class="mini mini-text" aria-hidden="true" id="mini-text">himel</div>
+        <h3><button type="button">CipherX</button></h3>
+        <p class="brief">Scrambles a file in three passes, and back.</p>
+        <div class="more split">
+          <div>
+            <p>A C++ tool that scrambles a text file in three passes, and puts it back again. I built it to learn how ciphers work, not to guard secrets.</p>
+            <p>Type something to see each pass.</p>
+            <p class="links"><a class="btn" href="https://github.com/himelpaul/CipherX">Code</a></p>
+          </div>
+          <form class="demo">
+            <div class="fields">
+              <label>Your text <input id="plain" type="text" value="hello dhaka" maxlength="24" autocomplete="off" spellcheck="false"></label>
+              <label>Key <input id="key" type="text" value="robot" maxlength="8" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <dl class="passes">
+              <div><dt>Swap letters</dt><dd id="pass-1"></dd></div>
+              <div><dt>Shift by key</dt><dd id="pass-2"></dd></div>
+              <div><dt>Reorder</dt><dd id="pass-3"></dd></div>
+            </dl>
+          </form>
+        </div>
+      </article>
+
+      <article class="card project" id="mymed">
+        <div class="mini mini-near" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3><button type="button">MyMed</button></h3>
+        <p class="brief">Finds the nearest pharmacy with your medicine.</p>
+        <div class="more split">
+          <div>
+            <p>Search for a medicine and it shows which pharmacies have it in stock, nearest first. An admin page keeps the stock up to date. Built in Java.</p>
+            <p class="links"><a class="btn" href="https://github.com/himelpaul/MyMed">Code</a></p>
+          </div>
+          <div class="demo">
+            <div class="chips" id="meds" role="group" aria-label="Choose a medicine">
+              <button type="button" aria-pressed="true" data-in="0 2 3">Paracetamol</button>
+              <button type="button" aria-pressed="false" data-in="1 3">Cetirizine</button>
+              <button type="button" aria-pressed="false" data-in="2">Omeprazole</button>
+            </div>
+            <ul class="jobs" id="shops">
+              <li><div><span>Corner Pharmacy</span><em>0.3 km</em></div></li>
+              <li><div><span>City Pharmacy</span><em>0.8 km</em></div></li>
+              <li><div><span>Lake Road Pharmacy</span><em>1.4 km</em></div></li>
+              <li><div><span>Station Pharmacy</span><em>2.1 km</em></div></li>
+            </ul>
+            <p class="note">Sample pharmacies.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card project" id="rexeslab">
+        <div class="mini mini-post" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h3><button type="button">Rexes Lab</button></h3>
+        <p class="brief">A blog with accounts and publishing.</p>
+        <div class="more split">
+          <div>
+            <p>People sign up, log in and publish posts. Passwords are hashed, and pages that need an account check for one. Built with PHP and MySQL.</p>
+            <p class="links"><a class="btn" href="https://github.com/himelpaul/Rexes-Lab">Code</a></p>
+          </div>
+          <form class="demo" id="blog">
+            <div class="fields one"><label>Post title <input id="title" type="text" value="Hello from Dhaka" maxlength="40" autocomplete="off"></label></div>
+            <button class="btn" type="submit">Publish</button>
+            <ul class="posts" id="posts" aria-live="polite"><li><b>First post</b><span>Yesterday</span></li></ul>
+            <p class="note">Nothing you type leaves this page.</p>
+          </form>
+        </div>
+      </article>
+      <a class="card wide onward" href="#education"><span><strong>Education</strong> <span class="soft">And the certificates</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="hand" id="education" aria-labelledby="education-h">
+      <div class="card wide head"><h2 id="education-h">Education</h2><p>2018 to 2026</p></div>
+      <div class="card wide degree c1">
+        <div class="degree-top">
+          <svg class="cap" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46"/><g class="hat"><path d="M48 28 80 42 48 56 16 42z"/><path class="line" d="M30 50v13c0 4 8 8 18 8s18-4 18-8V50"/><path class="line tassel" d="M80 42v20"/></g></svg>
+          <div><p class="year">2022 to 2026</p><h3>Green University of Bangladesh</h3><p class="soft">BSc in Computer Science and Engineering<br>CGPA 3.26 out of 4.00</p></div>
+        </div>
+        <div class="years">
+          <p class="year-text" id="year-text" aria-live="polite"><b></b><span></span></p>
+          <input id="year" type="range" min="0" max="48" step="1" value="48" aria-label="Move through the four years">
+          <div class="year-marks" aria-hidden="true"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+        </div>
+      </div>
+      <article class="card school c2">
+        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
+        <div><p class="year">2020</p><h3>Kurigram Government College</h3><p class="soft">Higher Secondary Certificate, Science<br>GPA 5.00 out of 5.00</p></div>
+      </article>
+      <article class="card school c3">
+        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
+        <div><p class="year">2018</p><h3>Kurigram Collectorate School and College</h3><p class="soft">Secondary School Certificate, Science<br>GPA 5.00 out of 5.00</p></div>
+      </article>
+      <div class="card wide head sub"><h3>Achievements and certificates</h3></div>
+      <article class="card wide paperwork space c2">
+        <button class="shot" type="button" data-view="nasa" aria-label="Open the NASA Space Apps certificate"><img src="assets/certificate-nasa-small.webp" width="720" height="556" alt="" loading="lazy" draggable="false"></button>
+        <div>
+          <svg class="sky-line" viewBox="0 0 320 90" aria-hidden="true"><circle class="earth" cx="160" cy="45" r="19"/><ellipse class="ring" cx="160" cy="45" rx="120" ry="32"/><circle class="moon" r="6"/></svg>
+          <p class="year">October 2025</p>
+          <h3>NASA Space Apps Challenge</h3>
+          <p>My team worked on a problem about low Earth orbit. I hold the Galactic Problem Solver certificate.</p>
+          <p class="links"><button class="btn tint" type="button" data-view="nasa"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>See the certificate</button></p>
+        </div>
+      </article>
+      <article class="card wide paperwork flip hours c1">
+        <div>
+          <p class="year">November 2024 to February 2025</p>
+          <h3>80 hours of Python and Django</h3>
+          <p>The government’s EDGE Project, taught by the Institute of Information Technology at Jahangirnagar University. One bar for each hour.</p>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+          <p class="links"><button class="btn tint" type="button" data-view="edge"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>See the certificate</button> <a class="btn" href="https://training.edge.gov.bd/certificate-validation?certificate_no=EDGE-DSTS-123-4538-00020">Check it on the EDGE site</a></p>
+        </div>
+        <button class="shot" type="button" data-view="edge" aria-label="Open the EDGE training certificate"><img src="assets/certificate-edge-small.webp" width="720" height="509" alt="" loading="lazy" draggable="false"></button>
+      </article>
+      <div class="card track">
+        <svg viewBox="0 0 320 130" aria-hidden="true"><path id="lane" d="M6 104H92a24 24 0 0 0 24-24V50a24 24 0 0 1 24-24h40a24 24 0 0 1 24 24v30a24 24 0 0 0 24 24h86"/><circle id="runner" r="9" cx="6" cy="104"/></svg>
+        <p class="year">March 2023</p>
+        <h3>First of 15 teams</h3>
+        <p>My line-following robot won the Green University robotics competition.</p>
+      </div>
+      <div class="card award" id="award">
+        <svg viewBox="0 0 320 130" aria-hidden="true"><rect x="62" y="6" width="196" height="118" rx="16"/><path pathLength="1" d="M88 38H190"/><path pathLength="1" d="M88 60H232"/><path pathLength="1" d="M88 82H176"/><g class="seal"><circle cx="222" cy="96" r="19"/><path pathLength="1" d="m213 96 6.5 6.5 12-13"/></g></svg>
+        <h3>Employability Skills</h3>
+        <p>The Job Ready program from the Wadhwani Foundation, on communication and working life.</p>
+      </div>
+      <button class="card wide tongue" id="tongue" type="button">
+        <span class="hello" aria-hidden="true"><b lang="bn">হ্যালো</b><b>Hello</b></span>
+        <span><strong>Bangla and English</strong> <span class="soft">Bangla is my first language, and I work in English.</span></span>
+      </button>
+      <a class="card wide onward" href="#contact"><span><strong>Contact</strong> <span class="soft">Write to me from here</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="hand" id="contact" aria-labelledby="contact-h">
+      <div class="card wide head"><h2 id="contact-h">Contact</h2><p>Mirpur 2, Dhaka, Bangladesh</p></div>
+      <div class="card wide write">
+        <div class="mail">
+          <h3>Write to me</h3>
+          <p class="soft">Your message comes straight to my inbox, and I reply by email.</p>
+          <p class="address"><a class="go-link" href="mailto:himelpaul23@gmail.com">himelpaul23@gmail.com</a></p>
+          <button class="btn" type="button" id="copy" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="sheet" d="M9 9h10v11H9zM5 15V4h10"/><path class="tick" pathLength="1" d="m6 12.5 4.2 4.2L18.5 8"/></svg><span>Copy email</span></button>
+        </div>
+        <!-- The form sends through web3forms.com. data-key holds the site's access key from there.
+             It only lets people send mail to the inbox it belongs to, so it can be public. -->
+        <form class="note-form" id="write" data-key="b98f7298-f1e7-4e95-b99a-6c2f41f73d1a" novalidate>
+          <div class="field"><input id="w-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder=" "><label for="w-name">Your name</label></div>
+          <div class="field"><input id="w-email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder=" "><label for="w-email">Your email</label></div>
+          <div class="field tall"><textarea id="w-message" name="message" rows="4" maxlength="3000" required placeholder=" "></textarea><label for="w-message">Message</label></div>
+          <p class="trap" aria-hidden="true"><label>Leave this empty <input name="company" type="text" tabindex="-1" autocomplete="off"></label></p>
+          <button class="btn dark-btn send" type="submit"><span>Send</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="plane" d="M4 12 20 4l-5 16-3.5-6.5z"/><path class="tick" pathLength="1" d="m5.5 12.5 4.3 4.3L18.8 7.8"/></svg></button>
+          <p class="said" id="said" role="status"></p>
+        </form>
+        <div class="sent" id="sent" hidden tabindex="-1">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"/><path d="m20 33 8.5 8.5L45 24" pathLength="1"/></svg>
+          <h3 id="sent-to"></h3>
+          <p class="soft">I’ll reply to <span id="sent-at"></span>.</p>
+          <button class="btn" type="button" id="again">Write another</button>
+        </div>
+      </div>
+      <a class="card go" href="https://www.linkedin.com/in/himelpaul/"><svg viewBox="0 0 120 56" aria-hidden="true"><path class="line" d="M12 28H98"/><circle class="a" cx="12" cy="28" r="12"/><circle class="b" cx="98" cy="28" r="12"/></svg><strong>LinkedIn</strong><span class="soft">linkedin.com/in/himelpaul</span></a>
+      <a class="card go squares" href="https://github.com/himelpaul"><svg viewBox="0 0 120 56" aria-hidden="true"></svg><strong>GitHub</strong><span class="soft">github.com/himelpaul</span></a>
+      <a class="card go chat" href="https://www.facebook.com/its.himelpaul23"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0" y="6" width="66" height="30" rx="15"/><circle cx="20" cy="21" r="3.5"/><circle cx="33" cy="21" r="3.5"/><circle cx="46" cy="21" r="3.5"/><rect class="answer" x="60" y="24" width="56" height="28" rx="14"/></svg><strong>Facebook</strong><span class="soft">facebook.com/its.himelpaul23</span></a>
+      <a class="card go paper" href="assets/Himel_Paul_CV.pdf"><svg viewBox="0 0 120 56" aria-hidden="true"><path pathLength="1" d="M3 8H58"/><path pathLength="1" d="M3 22H112"/><path pathLength="1" d="M3 35H98"/><path pathLength="1" d="M3 48H106"/></svg><strong>CV</strong><span class="soft">PDF</span></a>
+      <div class="card wide clock">
+        <div><strong><time data-time></time></strong><span class="soft">My time, in Dhaka</span></div>
+        <div class="years">
+          <p class="year-text" aria-live="polite"><b id="mine"></b> <span id="yours"></span></p>
+          <input id="hour" type="range" min="0" max="47" step="1" value="24" aria-label="Your time of day">
+          <div class="year-marks" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span></div>
+        </div>
+      </div>
+      <!-- More social links: copy the LinkedIn card above and change the address and the name -->
+    </section>
+
+  </div>
+</main>
+
+<!-- A certificate, opened large -->
+<dialog class="viewer" id="viewer" aria-label="Certificate">
+  <img alt="">
+  <button class="btn dark-btn" type="button">Close</button>
+</dialog>
+
+<script src="js/cards.js" defer></script>
+<script src="js/demos.js" defer></script>
+</body>
+</html>

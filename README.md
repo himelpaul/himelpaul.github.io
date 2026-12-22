@@ -1,0 +1,51 @@
+# Himel Paul, portfolio
+
+Live at [himelpaul.github.io](https://himelpaul.github.io).
+
+A small site in plain HTML, CSS and JavaScript. There is nothing to install or build.
+
+## Edit it
+
+Open the folder in VS Code and edit:
+
+- `index.html` for the words, links and order of the cards
+- `css/style.css` for colours, type and spacing (light and dark colours are at the top)
+- `js/cards.js` for the section buttons, the card that turns over, the dealing, the time and dark mode
+- `js/demos.js` for the small working pieces inside the cards
+- `assets/` for the CV, font and icon
+
+To preview, use the Live Server extension, or run `python3 -m http.server` and open the address it prints.
+
+## Your photo
+
+`assets/himel.webp` is a cut-out with a clear background. The circle behind it is `.disc` in `css/style.css`, coloured by `--blank`. To use another photo, save it with a clear background, about 900 by 1000 pixels, under the same name.
+
+## Icons
+
+The logos in `assets/icons/` come from [Devicon](https://devicon.dev) under the MIT License (see `LICENSE.txt` there). They belong to their owners and only show what I work with. The company logos in `assets/companies/` belong to those companies.
+
+## The contact form
+
+GitHub Pages can't send mail, so the form uses [Web3Forms](https://web3forms.com). Its free plan takes 250 messages a month.
+
+The access key is in `index.html`, in `data-key`. It is meant to be public, because it can only send mail to the address it was made for. To use another inbox, make a new key on web3forms.com and replace it.
+
+If a message can't be sent, the form says so and offers the visitor's own email app. "Sent" shows only after Web3Forms confirms it.
+
+## Add a social link
+
+There are two places in `index.html`, both marked with a comment: the back of the profile card, and the Contact section. Copy the LinkedIn entry in each and change the address and the name.
+
+## Add a skill
+
+In `index.html`, find `id="pool"` and copy one line. `data-g` is the group (1 business, 2 code, 3 data) and `data-in` is what shows when it is tapped.
+
+## Add a job
+
+Copy an `<article>` in the Work section, then add a line for it in `id="career"`. `--from` and `--to` count months from October 2025.
+
+## How it works
+
+The page opens on your name with the profile card between the two words. Scrolling moves the card to its place on the left and brings in the About cards. Each section is a hand of cards: opening one deals its cards out from the profile card, or from the buttons at the bottom on a phone. The background is plain. Only the section buttons are frosted, so the page stays fast. The left and right arrow keys move between sections. Visitors who ask their device for less motion get the same cards with no movement, and with JavaScript off every section shows on one page.
+
+The font is DM Sans, under the SIL Open Font License.

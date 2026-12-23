@@ -25,92 +25,220 @@
         el.textContent = (to * (1 - Math.pow(1 - t, 3))).toFixed(places);
         if (t < 1) requestAnimationFrame(step);
       });
-    }, { threshold: 0.35 }).observe(el.closest('.claims, .school'));
+    }, { threshold: 0.35 }).observe(el.closest('.school'));
   };
 
-  /* ----- About: the same twelve pieces as an interface, a chart and a group of people ----- */
-  const shapes = $('shapes'), stages = $('stages'), pieces = [];
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('i');
-    p.style.setProperty('--i', i);
-    shapes.append(p);
-    pieces.push(p);
-  }
-  // left, top, width, height (all % of the box), corner radius in px, ink or not
-  const UI = [[0, 0, 100, 13, 10, 1], [0, 19, 27, 81, 14, .16], [32, 19, 32, 36, 14, 1], [68, 19, 32, 36, 14, .16], [32, 61, 68, 8, 6, .16], [32, 74, 68, 8, 6, .16], [32, 87, 42, 13, 20, 1], [4, 26, 19, 5, 4, 1], [4, 37, 15, 5, 4, .3], [4, 48, 17, 5, 4, .3], [4, 59, 13, 5, 4, .3], [79, 87, 21, 13, 20, .16]];
-  const BARS = [22, 34, 28, 46, 40, 58, 50, 66, 74, 62, 86, 100].map((h, i) => [i * 8.5, 100 - h, 6, h, 7, i > 8 ? 1 : .3]);
-  const PEOPLE = [[50, 50, 26], [22, 38, 15], [78, 36, 17], [30, 78, 16], [72, 80, 15], [50, 14, 14], [8, 62, 10], [93, 62, 11], [16, 12, 9], [84, 9, 9], [51, 92, 9], [6, 92, 7]].map(([x, y, d], i) => [x, y, d, d, 999, i ? (i < 6 ? .55 : .2) : 1]);
-  let stage = 0, auto = 0;
-  function setStage(n) {
-    stage = n;
-    stages.style.setProperty('--at', n);
-    [...stages.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  /* ----- About: one page on a plate. Its picture is cut into slices that rise as data, then its tiles stand up as people, and all of it stays ----- */
+  {
+  const WIDE = 1.24; // half the plate's width; half its depth is 1
+  const STEPS = (() => {
+    // Each block: its middle on the plate, half its width and depth, its left and right corners, height, how strong its colour is, how much of each of the three colours, and how much of a person it is
+    const flat = (x0, y0, x1, y1, tint, left = .08, right = left) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (x1 - x0) / 2, d: (y1 - y0) / 2, left, right, h: .05, tint, c0: 1, c1: 0, c2: 0, person: 0 });
+    const line = flat(-1.02, .08, .3, .25, .3, .08), button = flat(.54, .08, 1.02, .25, 1, .08);
+    const slice = (k) => flat(-1.02 + k * .408 - (k ? .012 : 0), -.8, -1.02 + (k + 1) * .408, -.09, .88, k ? 0 : .1, k === 4 ? .1 : 0), tile = (k) => flat(-1.02 + k * .72, .42, -.42 + k * .72, .8, .42);
+    const bar = (k) => ({ x: -.816 + k * .408, y: -.45, w: .135, d: .135, left: .04, right: .04, h: [.32, .54, .44, .76, 1.02][k], tint: 1, c0: 0, c1: 1, c2: 0, person: 0 });
+    const person = (k) => ({ x: -.72 + k * .72, y: .61, w: .165, d: .165, left: .165, right: .165, h: .26, tint: 1, c0: 0, c1: 0, c2: 1, person: 1 });
+    const five = [0, 1, 2, 3, 4], three = [0, 1, 2];
+    return [
+      { turn: -9, tilt: 20, lift: .01, size: 1.1, blocks: [...five.map(slice), line, button, ...three.map(tile)] },
+      { turn: 30, tilt: 55, lift: .2, size: 1, blocks: [...five.map(bar), line, button, ...three.map(tile)] },
+      { turn: -30, tilt: 55, lift: .24, size: 1, blocks: [...five.map(bar), line, button, ...three.map(person)] },
+    ];
+  })();
+  const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+  // The same, going a little past the end and settling back: for what rises
+  const spring = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(6.5 * t) * (1 - t ** 3));
+  const between = (a, b, t) => a + (b - a) * t;
+  // The scene part of the way from one to another. The view turns in one sweep, and the blocks follow one after another.
+  const blend = (a, b, t) => {
+    const s = {}, e = ease(t);
+    for (const k of ['turn', 'tilt', 'lift', 'size']) s[k] = between(a[k], b[k], e);
+    s.size *= 1 - Math.sin(Math.PI * e) * .05;
+    s.blocks = a.blocks.map((p, i) => {
+      const own = t * 1.62 - (i < 5 ? i : i < 7 ? 0 : i - 6) * .115, f = ease(own * 1.25), g = spring(own - .12), q = {};
+      for (const k in p) q[k] = between(p[k], b.blocks[i][k], k === 'h' ? g : f);
+      q.h = Math.max(.02, q.h);
+      return q;
+    });
+    return s;
+  };
+  const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  // Draw the scene. time only moves what never stands still: the data breathes, and the people hop in turn.
+  const paint = (c, W, H, s, look, time = 0) => {
+    const css = (rgb, o = 1) => `rgb(${rgb.map(Math.round).join(' ')} / ${o})`;
+    const u = Math.min(W / 3.06, H / 2.16) * s.size, t = s.turn * Math.PI / 180, k = s.tilt * Math.PI / 180;
+    const [ca, sa, ck, sk] = [Math.cos(t), Math.sin(t), Math.cos(k), Math.sin(k)];
+    const put = (x, y, z) => [W / 2 + (x * ca - y * sa) * u, H / 2 + ((x * sa + y * ca) * ck - z * sk + s.lift) * u];
+    // The outline of a block on the plate: rounded corners, each point with the way it faces
+    const outline = (x, y, w, d, left, right, n = 12) => [[1, 1, 0, right], [-1, 1, 90, left], [-1, -1, 180, left], [1, -1, 270, right]].flatMap(([i, j, from, corner]) => Array.from({ length: n + 1 }, (_, q) => {
+      const g = (from + q * 90 / n) * Math.PI / 180, r = Math.min(corner, w, d);
+      return [x + i * (w - r) + Math.cos(g) * r, y + j * (d - r) + Math.sin(g) * r, Math.cos(g), Math.sin(g)];
+    }));
+    const trace = (points) => { c.beginPath(); points.forEach(([x, y], q) => (q ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+    // open: the sides that lie against a neighbour, so they have no wall
+    const solid = (ring, z0, z1, side, face, open = [false, false]) => {
+      ring.forEach((p, q) => {
+        const n = ring[(q + 1) % ring.length], nx = (p[2] + n[2]) / 2, ny = (p[3] + n[3]) / 2, front = nx * sa + ny * ca, across = nx * ca - ny * sa;
+        if (front <= 0 || (open[0] && nx < -.9) || (open[1] && nx > .9)) return;
+        c.fillStyle = c.strokeStyle = css(mix(side, look.shade, Math.max(0, .16 + across * .2)));
+        trace([put(p[0], p[1], z0), put(n[0], n[1], z0), put(n[0], n[1], z1), put(p[0], p[1], z1)]);
+        c.fill();
+        c.stroke();
+      });
+      trace(ring.map((p) => put(p[0], p[1], z1)));
+      c.fillStyle = css(face);
+      c.fill();
+    };
+    const ball = (x, y, rx, ry, base) => {
+      const g = c.createRadialGradient(x - rx * .35, y - ry * .42, rx * .1, x, y, Math.max(rx, ry));
+      g.addColorStop(0, css(mix(base, look.light, .4)));
+      g.addColorStop(.55, css(mix(base, look.light, .08)));
+      g.addColorStop(1, css(mix(base, look.shade, .2)));
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(x, y, rx, ry, 0, 0, 7);
+      c.fill();
+    };
+    c.lineWidth = .5;
+    c.lineJoin = 'round';
+    // The plate and its shadow
+    const plate = outline(0, 0, WIDE, 1, .2, .2);
+    c.save();
+    c.shadowColor = css(look.dark, look.depth);
+    c.shadowBlur = u * .26 * look.dpr;
+    c.shadowOffsetY = u * .13 * look.dpr;
+    c.fillStyle = css(look.plate);
+    trace(plate.map((p) => put(p[0], p[1], -.09)));
+    c.fill();
+    c.restore();
+    solid(plate, -.09, 0, look.edge, look.plate);
+    const order = s.blocks.map((b, i) => {
+      const beat = ((time / 3000 - (i - 7) * .13) % 1 + 1) % 1, own = b.person ** 6;
+      return {
+        ...b, h: b.h * (1 + Math.sin(time / 620 - i * 1.1) * .055 * b.c1), hop: beat < .2 ? Math.sin(beat / .2 * Math.PI) * .15 * own : 0, ripple: (beat - .19) / .4, own,
+        ring: outline(b.x, b.y, b.w, b.d, b.left, b.right), far: b.x * sa + b.y * ca, base: mix(look.plate, look.tones[0].map((v, q) => v * b.c0 + look.tones[1][q] * b.c1 + look.tones[2][q] * b.c2), b.tint),
+      };
+    }).sort((a, b) => a.far - b.far);
+    // On the plate: soft shadows, all falling to the right, and a ring where someone lands
+    c.save();
+    trace(plate.map((p) => put(p[0], p[1], 0)));
+    c.clip();
+    c.fillStyle = css(look.dark, look.cast);
+    for (const b of order) {
+      const far = (b.h + b.hop - .05) * .5;
+      if (far > .01) for (let q = 1; q <= 14; q++) { trace(b.ring.map((p) => put(p[0] + ca * far * q / 14, p[1] - sa * far * q / 14, 0))); c.fill(); }
+      if (b.own > .5 && b.ripple > 0 && b.ripple < 1) {
+        const r = b.w * (1 + (1 - (1 - b.ripple) ** 3) * 1.1);
+        trace(outline(b.x, b.y, r, r, r, r).map((p) => put(p[0], p[1], 0)));
+        c.lineWidth = 2;
+        c.strokeStyle = css(b.base, (1 - b.ripple) * .6);
+        c.stroke();
+        c.lineWidth = .5;
+      }
+    }
+    c.restore();
+    for (const b of order) {
+      solid(b.ring, b.hop, b.hop + b.h, b.base, mix(b.base, look.light, .16 * (1 - b.person)), [!b.left, !b.right]);
+      if (b.person > .4) {
+        // Round shoulders, then the head
+        const g = (b.person - .4) / .6, r = b.w * u, top = b.hop + b.h;
+        ball(...put(b.x, b.y, top), r, r * Math.hypot(ck, sk * g), b.base);
+        ball(...put(b.x, b.y, top + (b.w + .11) * g), .15 * u * g, .15 * u * g, b.base);
+      }
+    }
+  };
+  const shapes = $('shapes'), stages = $('stages'), shiftCard = $('shift'), shiftSay = $('shift-say');
+  const ROLES = [['Frontend Developer Intern', '9AM Solution', '--c3'], ['Data Optimizer', 'Technonext Software', '--c1'], ['Client Success Executive', 'DocPro Health Inc.', '--c2']];
+  const sheet = document.createElement('canvas'), pen = sheet.getContext('2d'), EDGE = [26, 18];
+  shapes.append(sheet);
+  let look = null, stage = 0, now = STEPS[0], from = null, begun = 0, seen = false, frame = 0;
+  const setLook = () => {
+    const css = getComputedStyle(document.documentElement), hex = (k) => [1, 3, 5].map((i) => parseInt(css.getPropertyValue(k).trim().slice(i, i + 2), 16));
+    const dark = document.documentElement.classList.contains('dark');
+    look = {
+      dpr: Math.min(2, devicePixelRatio || 1), plate: dark ? [42, 46, 51] : hex('--raised'), edge: dark ? [31, 34, 38] : [217, 220, 225], shade: dark ? [0, 0, 0] : hex('--ink'), light: [255, 255, 255],
+      dark: dark ? [0, 0, 0] : [20, 30, 50], depth: dark ? 0.5 : 0.2, cast: dark ? 0.05 : 0.018, tones: ['--c3', '--c1', '--c2'].map(hex),
+    };
+  };
+  const show = (time = 0) => {
     const W = shapes.clientWidth, H = shapes.clientHeight;
     if (!W) return;
-    pieces.forEach((p, i) => {
-      let [l, t, w, h, r, o] = [UI, BARS, PEOPLE][n][i];
-      l *= W / 100; t *= H / 100; w *= W / 100; h *= H / 100;
-      if (n === 2) { w = h = [UI, BARS, PEOPLE][n][i][2] * Math.min(W, H) / 100; l = Math.max(0, Math.min(W - w, l - w / 2)); t = Math.max(0, Math.min(H - h, t - h / 2)); }
-      const set = { '--l': l, '--t': t, '--wd': w, '--ht': h, '--rd': r };
-      for (const k in set) p.style.setProperty(k, `${set[k].toFixed(1)}px`);
-      p.style.setProperty('--o', o);
-    });
-  }
+    // A slow sway, and a lean towards the pointer
+    lean.x += (lean.toX - lean.x) * .08;
+    lean.y += (lean.toY - lean.y) * .08;
+    const s = calm ? now : { ...now, turn: now.turn + Math.sin(time / 1500) * 3 + lean.x * 12, tilt: now.tilt + Math.sin(time / 2100) * 1.5 - lean.y * 6 };
+    pen.setTransform(look.dpr, 0, 0, look.dpr, 0, 0);
+    pen.clearRect(0, 0, W + 2 * EDGE[0], H + 2 * EDGE[1]);
+    pen.translate(...EDGE);
+    paint(pen, W, H, s, look, calm ? 0 : time);
+  };
+  const lean = { x: 0, y: 0, toX: 0, toY: 0 };
+  shiftCard.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = shiftCard.getBoundingClientRect();
+    lean.toX = (e.clientX - r.left) / r.width * 2 - 1;
+    lean.toY = (e.clientY - r.top) / r.height * 2 - 1;
+  });
+  shiftCard.addEventListener('pointerleave', () => { lean.toX = lean.toY = 0; });
+  const QUICK = 1.05, MOVE = 1900 / QUICK;
+  const run = (time) => {
+    frame = seen ? requestAnimationFrame(run) : 0;
+    if (from) {
+      begun ||= time;
+      const t = Math.min(1, (time - begun) / MOVE);
+      now = blend(from, STEPS[stage], t);
+      if (t === 1) from = null;
+    }
+    show(time * QUICK);
+  };
+  const setStage = (n) => {
+    const moved = n !== stage;
+    stage = n;
+    stages.style.setProperty('--at', n);
+    shiftCard.style.setProperty('--tone', `var(${ROLES[n][2]})`);
+    [...stages.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+    if (calm) { now = STEPS[n]; show(); } else if (moved) { from = now; begun = 0; }
+    const [role, where] = shiftSay.children;
+    if (role.textContent === ROLES[n][0]) return;
+    role.textContent = ROLES[n][0];
+    where.textContent = ROLES[n][1];
+    if (!calm) shiftSay.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  };
+  // While in view it plays by itself, with the longest look at the whole picture. After three rounds it rests there.
+  const REST = [2400, 3900, 6400].map((ms) => ms / QUICK);
+  let next = 0, rounds = 0, filling = null, held = calm;
+  const play = () => {
+    clearTimeout(next);
+    filling?.cancel();
+    if (held || !seen) return;
+    if (stage === 2 && ++rounds === 3) { held = true; return; }
+    filling = stages.querySelector('.seg-fill b').animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: REST[stage] });
+    next = setTimeout(() => { setStage((stage + 1) % 3); play(); }, REST[stage]);
+  };
   stages.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    clearInterval(auto);
+    held = true;
+    play();
+    shiftSay.setAttribute('aria-live', 'polite');
     setStage([...stages.querySelectorAll('button')].indexOf(b));
   });
-  new ResizeObserver(() => setStage(stage)).observe(shapes);
-  // They make room for the pointer.
-  if (!calm) {
-    const size = (p, k) => parseFloat(p.style.getPropertyValue(k));
-    shapes.addEventListener('pointermove', (e) => {
-      const r = shapes.getBoundingClientRect();
-      for (const p of pieces) {
-        const x = size(p, '--l') + size(p, '--wd') / 2 - e.clientX + r.left, y = size(p, '--t') + size(p, '--ht') / 2 - e.clientY + r.top;
-        const far = Math.hypot(x, y) || 1, push = 16 * Math.max(0, 1 - far / 130) / far;
-        p.style.translate = `${(x * push).toFixed(1)}px ${(y * push).toFixed(1)}px`;
-      }
-    });
-    shapes.addEventListener('pointerleave', () => pieces.forEach((p) => { p.style.translate = ''; }));
+  setLook();
+  setStage(calm ? 2 : 0);
+  new ResizeObserver(() => {
+    sheet.width = (shapes.clientWidth + 2 * EDGE[0]) * look.dpr;
+    sheet.height = (shapes.clientHeight + 2 * EDGE[1]) * look.dpr;
+    show(performance.now() * QUICK);
+  }).observe(shapes);
+  new MutationObserver(() => { setLook(); show(performance.now() * QUICK); }).observe(document.documentElement, { attributeFilter: ['class'] });
+  new IntersectionObserver((es) => {
+    const was = seen;
+    seen = es.at(-1).isIntersecting;
+    if (seen === was) return;
+    if (seen && !calm && !frame) frame = requestAnimationFrame(run);
+    play();
+  }, { threshold: 0.4 }).observe(shiftCard);
   }
-  firstLook($('shift'), () => {
-    if (calm) return;
-    auto = setInterval(() => { setStage((stage + 1) % 3); if (stage === 2) clearInterval(auto); }, 1500);
-  }, 0.6);
-
-  /* ----- DocPro: a hundred claims ----- */
-  const dots = $('dots');
-  for (let i = 0; i < 100; i++) {
-    const d = document.createElement('i');
-    d.style.setProperty('--i', i);
-    if (i >= 93) d.className = 'open';
-    dots.append(d);
-  }
-  if (!calm) {
-    const all = [...dots.children];
-    const cellAt = (e) => {
-      const cols = getComputedStyle(dots).gridTemplateColumns.split(' ').length;
-      const r = dots.getBoundingClientRect(), cell = r.width / cols;
-      return { cols, x: (e.clientX - r.left) / cell - 0.5, y: (e.clientY - r.top) / cell - 0.5 };
-    };
-    dots.addEventListener('pointermove', (e) => {
-      const { x, y, cols } = cellAt(e);
-      all.forEach((d, i) => {
-        const far = Math.hypot(i % cols - x, Math.floor(i / cols) - y);
-        d.style.setProperty('--s', (1 + 0.62 * Math.max(0, 1 - far / 2.8)).toFixed(2));
-      });
-    });
-    dots.addEventListener('pointerleave', () => all.forEach((d) => d.style.removeProperty('--s')));
-    // A tap sends a wave through them.
-    dots.addEventListener('click', (e) => {
-      const { x, y, cols } = cellAt(e);
-      all.forEach((d, i) => d.animate([{ scale: 1 }, { scale: 1.75 }, { scale: 0.8 }, { scale: 1 }], { duration: 520, delay: Math.hypot(i % cols - x, Math.floor(i / cols) - y) * 42, easing: 'ease-in-out' }));
-    });
-  }
-  countUp($('resolved'), 93);
 
   /* ----- Work: how long, counted to this month ----- */
   const today = new Date(), career = $('career');
@@ -195,48 +323,6 @@
     for (const i of [0, 1, 2]) { if (!calm) cars.querySelectorAll('button')[i].click(); await sleep(700); }
   }, 0.9);
 
-  /* ----- Work: posting payments ----- */
-  const post = $('post'), posted = $('posted'), lines = [...document.querySelectorAll('.post li')];
-  const money = (n) => `$${n.toFixed(2)}`;
-  firstLook(post, () => { if (!calm && !post.dataset.done) post.click(); }, 0.9);
-  // Each amount leaves its line and lands in the total.
-  async function carry(from) {
-    if (calm || !from.checkVisibility?.()) return;
-    const a = from.getBoundingClientRect(), b = posted.getBoundingClientRect(), chip = Object.assign(document.createElement('span'), { className: 'flying', textContent: from.textContent });
-    chip.setAttribute('aria-hidden', 'true');
-    document.body.append(chip);
-    const at = (r) => [r.right - chip.offsetWidth + 11, r.top + r.height / 2 - chip.offsetHeight / 2], [ax, ay] = at(a), [bx, by] = at(b);
-    await chip.animate([
-      { transform: `translate(${ax}px, ${ay}px) scale(.9)`, easing: 'cubic-bezier(.4, 0, .6, 1)' },
-      { transform: `translate(${(ax + bx) / 2 - 64}px, ${(ay + by) / 2}px) scale(1.12)`, easing: 'cubic-bezier(.4, 0, .5, 1)' },
-      { transform: `translate(${bx}px, ${by}px) scale(.9)` },
-    ], { duration: 460 }).finished;
-    chip.remove();
-    posted.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
-  }
-  post.addEventListener('click', async () => {
-    if (post.disabled) return;
-    if (post.dataset.done) {
-      delete post.dataset.done;
-      lines.forEach((l) => l.classList.remove('ok'));
-      posted.textContent = money(0);
-      post.textContent = 'Post the payments';
-      return;
-    }
-    post.disabled = true;
-    let sum = 0;
-    for (const l of lines) {
-      l.classList.add('ok');
-      await carry(l.lastElementChild);
-      const to = sum + parseFloat(l.querySelector('b').textContent.slice(1));
-      for (let k = 1; k <= 6; k++) { posted.textContent = money(sum + (to - sum) * k / 6); await sleep(38); }
-      sum = to;
-    }
-    post.disabled = false;
-    post.dataset.done = 1;
-    post.textContent = 'Start again';
-  });
-
   /* ----- Rolecall: send a notice and watch the names come in ----- */
   const people = [['Nadia', 'Billing'], ['Tanvir', 'Support'], ['Mitu', 'Managers'], ['Rafi', 'Billing'], ['Shila', 'Support']];
   const send = $('send'), signed = $('signed'), roles = $('roles');
@@ -314,10 +400,17 @@
     if (!b) return;
     press($('chips'), b);
     listings.forEach((j) => {
-      const out = !!b.dataset.kind && j.querySelector('em').textContent !== b.dataset.kind;
+      const out = !!b.dataset.kind && j.querySelector('em').firstChild.data !== b.dataset.kind;
       j.classList.toggle('out', out);
       j.setAttribute('aria-hidden', out);
     });
+  });
+
+  const soonest = $('soonest');
+  soonest.addEventListener('click', () => {
+    const on = soonest.getAttribute('aria-pressed') !== 'true';
+    soonest.setAttribute('aria-pressed', on);
+    $('jobs').append(...(on ? [...listings].sort((a, b) => a.dataset.days - b.dataset.days) : listings));
   });
 
   /* ----- MyMed: which shops have it, nearest first ----- */
@@ -459,7 +552,7 @@
   year.addEventListener('input', () => { const now = Number(year.value); if (now === 48 && before < 48) toss(); before = now; });
   year.addEventListener('pointerdown', () => { before = Number(year.value); });
 
-  document.querySelectorAll('.gpa text').forEach((t) => countUp(t, 5, 2));
+  document.querySelectorAll('.gpa .num').forEach((t) => countUp(t, 5, 2));
 
   const ticks = $('ticks');
   for (let i = 0; i < 80; i++) {

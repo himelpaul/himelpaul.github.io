@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Himel Paul</title>
-<meta name="description" content="Himel Paul works in client success at DocPro Health and studied computer science. Work, projects and contact.">
+<title>Himel Paul, product and business analysis</title>
+<meta name="description" content="Himel Paul is a computer science graduate in Dhaka. Case studies in product and business analysis, each with a working prototype.">
 <meta name="theme-color" content="#ffffff" id="tint">
 <link rel="canonical" href="https://himelpaul.github.io/">
 <meta property="og:type" content="website">
@@ -14,12 +14,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Himel Paul, name and photo">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Himel Paul">
-<meta property="og:description" content="I work out why things get stuck, then fix the process behind them.">
+<meta property="og:title" content="Himel Paul, product and business analysis">
+<meta property="og:description" content="Computer Science graduate. I turn unclear problems into requirements, plans and working prototypes.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/himel.webp" as="image">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=856ceef">
+<link rel="stylesheet" href="css/style.css?v=1235">
 <script>
   // White is the default. A visitor's own choice is remembered.
   document.documentElement.classList.add('js');
@@ -51,7 +51,9 @@
 <header class="hero" id="hero">
   <h1><span class="word">Himel</span> <span class="slot" id="slot" aria-hidden="true"></span> <span class="word">Paul</span></h1>
   <div class="hero-foot">
-    <p class="lead">I work out why things get stuck, then fix the process behind them.</p>
+    <div class="pitch">
+      <p class="lead">I work out why things get stuck, then fix the process behind them.</p>
+    </div>
     <a class="down" href="#more" aria-label="More about me"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     <ul class="facts">
       <li>Client Success Executive, DocPro Health Inc.</li>
@@ -121,9 +123,11 @@
           </div>
           <div class="rest">
             <p class="big">Himel Paul</p>
-            <p class="soft">Client Success Executive<br>DocPro Health Inc.</p>
-            <p class="now"><time data-time></time>, <span data-date></span></p>
-            <p class="soft">Dhaka, Bangladesh, GMT+6</p>
+            <p class="soft">Computer Science Graduate<br>Client Success Executive<br>DocPro Health Inc.</p>
+            <!-- The time in Dhaka. The row under it has a mark for each second, and fills up over a minute. -->
+            <p class="hour"><time data-hm></time><span class="tail"><span data-half></span><b data-sec></b></span></p>
+            <div class="seconds" aria-hidden="true"><svg viewBox="0 0 297 14" preserveAspectRatio="none"><path d="M0 7H297"/><path class="fifth" d="M0 7H297"/></svg><svg class="gone" viewBox="0 0 297 14" preserveAspectRatio="none"><path d="M0 7H297"/><path class="fifth" d="M0 7H297"/></svg></div>
+            <p class="day"><span class="soft"><span data-date></span>,</span> <strong>Dhaka, Bangladesh</strong></p>
             <!-- For another city, change its name and its zone -->
             <dl class="cities">
               <div><dt>New York</dt><dd data-zone="America/New_York"></dd></div>
@@ -131,7 +135,7 @@
             </dl>
             <div class="pair">
               <a class="btn tint" href="assets/Himel_Paul_CV.pdf?v=1222">CV</a>
-              <button class="btn dark-btn" type="button" data-turn hidden>Turn over</button>
+              <button class="btn dark-btn" type="button" data-turn hidden>Contact details</button>
             </div>
           </div>
         </div>
@@ -154,14 +158,16 @@
 
   <div id="deck" tabindex="-1">
 
-    <section class="hand" id="about" aria-label="About">
+    <section class="hand" id="about" aria-labelledby="about-h">
+      <div class="card wide head"><h2 id="about-h">About</h2></div>
       <div class="card lit" id="more">
-        <p class="lead small" id="lit">I started with interfaces, moved to data, and now I look after clients and their billing. The code still helps: when a task keeps repeating, I try to automate it.</p>
+        <p class="lead small" id="lit">I studied computer science, then worked on interfaces, on data, and now with clients. The part I want to do more of comes before the code: finding out what people need, and writing it down so that a team can build it.</p>
       </div>
       <div class="card shift" id="shift">
+        <div class="shift-say" id="shift-say"><h3>Frontend Developer Intern</h3><p class="soft">9AM Solution</p></div>
         <div class="shapes" id="shapes" aria-hidden="true"></div>
         <div class="segment" id="stages" role="group" aria-label="What I worked with">
-          <span class="seg-thumb" aria-hidden="true"></span>
+          <span class="seg-thumb" aria-hidden="true"><i class="seg-fill"><b></b></i></span>
           <button type="button" aria-pressed="true">Interfaces</button>
           <button type="button" aria-pressed="false">Data</button>
           <button type="button" aria-pressed="false">Clients</button>
@@ -244,31 +250,22 @@
       <article class="card split" id="docpro">
         <header class="job c2">
           <span class="tile"><img src="assets/companies/docpro.webp" width="96" height="96" alt="" draggable="false"></span>
-          <div class="who"><h3>Client Success Executive</h3><p><strong>DocPro Health Inc.</strong> <span>RCM Specialist</span></p></div>
+          <div class="who"><h3>Client Success Executive</h3><p><strong>DocPro Health Inc.</strong></p></div>
           <p class="when"><strong>April 2026 to now</strong><span data-long="2026-04">9 months so far</span></p>
         </header>
         <div>
-          <p>I look after billing for medical practices: their questions, their claims and whatever is holding a payment up.</p>
-          <p>Posting payments from insurers’ statements used to be done by hand, so I built a browser tool that does it. I’m extending it to a second platform now.</p>
-          <p>I also write our step-by-step guides, run client follow-ups and train new people on the team.</p>
-          <div class="demo claims">
-            <div class="dots" id="dots" aria-hidden="true"></div>
-            <p><strong>More than <span id="resolved">93</span> of every 100</strong> denied claims I work on get resolved.</p>
-          </div>
+          <p>I work with clients every day. I find out what they need and what is holding things up, sort it out, and follow up with them.</p>
+          <p>When a task keeps repeating, I look for a way to automate it. One job that was done by hand is now done by a browser tool I built.</p>
         </div>
         <div class="demo">
-          <ul class="post" aria-label="Sample statement">
-            <li><i></i><span>Visit 1</span><b>$84.20</b></li>
-            <li><i></i><span>Visit 2</span><b>$112.00</b></li>
-            <li><i></i><span>Visit 3</span><b>$46.75</b></li>
-            <li><i></i><span>Visit 4</span><b>$158.30</b></li>
-            <li><i></i><span>Visit 5</span><b>$71.10</b></li>
-          </ul>
-          <p class="total"><span>Posted</span><output id="posted">$0.00</output></p>
-          <button class="btn" type="button" id="post">Post the payments</button>
-          <p class="note">A sketch of the tool, with made-up amounts.</p>
+          <dl class="duties">
+            <div><dt>Understand</dt><dd>What the client needs, before anything is changed</dd></div>
+            <div><dt>Write</dt><dd>Step-by-step guides that the team works from</dd></div>
+            <div><dt>Train</dt><dd>New people on the team</dd></div>
+            <div><dt>Automate</dt><dd>Work that keeps repeating</dd></div>
+          </dl>
         </div>
-        <ul class="chipline" aria-label="Used there"><li>Process mapping</li><li>Written guides</li><li>Workflow automation</li><li>Excel</li><li>MDLand</li></ul>
+        <ul class="chipline" aria-label="Used there"><li>Process mapping</li><li>Written guides</li><li>Client follow-up</li><li>Workflow automation</li><li>Excel</li></ul>
       </article>
       <article class="card split" id="technonext">
         <header class="job c1">
@@ -304,8 +301,8 @@
           <p class="when"><strong>October 2025 to January 2026</strong><span>4 months</span></p>
         </header>
         <div>
-          <p>I built parts of a car management system in React, TypeScript and Tailwind CSS.</p>
-          <p>I also talked with clients about what they needed from it, and took their feedback back to the team.</p>
+          <p>I talked with clients about what they needed from a car management system, and took their feedback back to the team.</p>
+          <p>I also built parts of it in React, TypeScript and Tailwind CSS.</p>
         </div>
         <div class="demo">
           <ul class="cars" id="cars">
@@ -316,9 +313,9 @@
           <p class="tally" id="tally" aria-live="polite"></p>
           <p class="note">A sketch, with sample cars. Tap a status to change it.</p>
         </div>
-        <ul class="chipline" aria-label="Used there"><li>React</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
+        <ul class="chipline" aria-label="Used there"><li>Requirements</li><li>Client feedback</li><li>React</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
       </article>
-      <a class="card onward" href="#projects"><span><strong>Projects</strong></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="card onward" href="#projects"><span><strong>Projects</strong> <span class="soft">Case studies and my thesis</span></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
       </div>
     </section>
@@ -328,13 +325,20 @@
 
       <article class="card project feature" id="foodie">
         <div class="mini mini-bars" aria-hidden="true"><i></i><i></i></div>
+        <p class="tag">Product case study</p>
         <h3><button type="button">Foodie vs Foodpanda</button></h3>
-        <p class="brief">Why one delivery costs more than the other.</p>
+        <p class="brief">Why Foodie loses on price, and what I would do about it.</p>
         <div class="more split">
           <div>
-            <p>Why does Foodie lose to Foodpanda on price? My answer is that it comes down to how many orders a rider finishes in an hour.</p>
-            <p>So the plan is fewer zones, one flat fee in each, offers that restaurants fund, and a membership.</p>
-            <p class="links"><a class="btn tint" href="https://himelpaul.github.io/foodie-vs-foodpanda/">Open the prototype</a> <a class="btn" href="https://github.com/himelpaul/foodie-vs-foodpanda">Code</a></p>
+            <dl class="case">
+              <div><dt>Problem</dt><dd>Foodie’s orders are spread out, so each rider finishes fewer in an hour and it loses to Foodpanda on price.</dd></div>
+              <div><dt>Ruled out</dt><dd>Matching discounts or covering more of the city. Both widen the gap.</dd></div>
+              <div><dt>Decision</dt><dd>Start with two dense zones and one flat fee. Then restaurant-funded offers, then a membership.</dd></div>
+              <div><dt>Measure</dt><dd>Orders per rider-hour, by zone. Rider pay per hour must not fall.</dd></div>
+              <div><dt>Stop if</dt><dd>The price gap is the same in every zone. Then my reason is wrong.</dd></div>
+            </dl>
+            <p class="soft">Independent case study. All figures are illustrative.</p>
+            <p class="links"><a class="btn tint" href="https://himelpaul.github.io/foodie-vs-foodpanda/">Read the full case study</a> <a class="btn" href="https://github.com/himelpaul/foodie-vs-foodpanda">Code</a></p>
           </div>
           <form class="demo">
             <label for="drops">Orders one Foodie rider finishes in an hour: <output id="drops-out" for="drops">1.6</output></label>
@@ -351,23 +355,33 @@
 
       <article class="card project feature" id="chatbot">
         <!-- A sample chat (js/chat.js) -->
-        <div class="mini mini-chat" id="chat" aria-hidden="true"><b>I can’t sleep</b><b>That sounds tiring. What’s on your mind?</b></div>
+        <div class="mini mini-chat" id="chat" aria-hidden="true"><b>I can’t sleep before exams</b><b>That sounds tiring. What’s on your mind?</b></div>
+        <p class="tag">Thesis</p>
         <h3><button type="button">Mental health support chatbot</button></h3>
         <p class="brief">My thesis, running on an ordinary computer.</p>
         <div class="more">
-          <p>I fine-tuned a small Llama 3.2 model on 6,310 conversations so that it runs with no graphics card. It checks a set of documents before it answers and flags messages that sound like a crisis.</p>
+          <p>I fine-tuned a small Llama 3.2 model on 6,310 conversations. It runs with no graphics card, checks a set of documents before it answers, and flags messages that sound like a crisis.</p>
+          <p>On 50 samples it scored an F1 of 0.89 and took about 23 seconds an answer. About 20% of its medical facts were wrong, and no high-risk case came up, so I would fix and test those next.</p>
           <p>It’s research, not a replacement for care. If you need someone now, <a href="https://findahelpline.com/countries/bd">find a helpline</a>.</p>
           <p class="links"><a class="btn" href="https://github.com/himelpaul/Leveraging-Large-Language-Models-and-Deep-Learning-for-AI-Driven-Mental-Health-Support-System">Code</a></p>
         </div>
       </article>
 
-      <article class="card project" id="quickhire">
+      <article class="card project feature" id="quickhire">
         <div class="mini mini-rows" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="tag">User story to working site</p>
         <h3><button type="button">QuickHire</button></h3>
-        <p class="brief">A job board with search, filters and an admin page.</p>
+        <p class="brief">A job board that shows the pay and closing date before you open a job.</p>
         <div class="more split">
           <div>
-            <p>A job board where people search and filter listings and apply, with an admin page to post and remove jobs. Built with Next.js, Express and MongoDB.</p>
+            <p class="story">As a job seeker, I want the pay and closing date in the list, so that I can rule a job out before I open it.</p>
+            <p class="ask">It’s done when</p>
+            <ul class="done-when">
+              <li>Every job shows its pay and closing date.</li>
+              <li>I can sort by closing date.</li>
+              <li>I can filter by work, place and hours.</li>
+            </ul>
+            <p class="soft">Built with Next.js, Express and MongoDB, with an admin page for the jobs.</p>
             <p class="links"><a class="btn tint" href="https://quickhire-jobs.vercel.app/">Open the site</a> <a class="btn" href="https://github.com/himelpaul/QuickHire">Code</a></p>
           </div>
           <div class="demo">
@@ -378,25 +392,33 @@
               <button type="button" aria-pressed="false" data-kind="Marketing">Marketing</button>
             </div>
             <ul class="jobs" id="jobs">
-              <li><div><span>Product designer</span><em>Design</em></div></li>
-              <li><div><span>Frontend developer</span><em>Engineering</em></div></li>
-              <li><div><span>Content writer</span><em>Marketing</em></div></li>
-              <li><div><span>Brand designer</span><em>Design</em></div></li>
-              <li><div><span>Backend developer</span><em>Engineering</em></div></li>
+              <li data-days="16"><div><span>Product designer<small>৳60,000 to 85,000</small></span><em>Design<small>Closes in 16 days</small></em></div></li>
+              <li data-days="9"><div><span>Frontend developer<small>৳70,000 to 100,000</small></span><em>Engineering<small>Closes in 9 days</small></em></div></li>
+              <li data-days="12"><div><span>Content writer<small>৳30,000 to 40,000</small></span><em>Marketing<small>Closes in 12 days</small></em></div></li>
+              <li data-days="4"><div><span>Brand designer<small>৳45,000 to 60,000</small></span><em>Design<small>Closes in 4 days</small></em></div></li>
+              <li data-days="20"><div><span>Backend developer<small>৳80,000 to 110,000</small></span><em>Engineering<small>Closes in 20 days</small></em></div></li>
             </ul>
-            <p class="note">Sample listings.</p>
+            <button class="btn" type="button" id="soonest" aria-pressed="false">Closing soonest first</button>
+            <p class="note">Sample listings, with made-up pay and dates.</p>
           </div>
         </div>
       </article>
 
-      <article class="card project" id="rolecall">
+      <article class="card project feature" id="rolecall">
         <div class="mini mini-sign" aria-hidden="true"><svg viewBox="0 0 220 60"><path class="rule" d="M2 50H218"/><path class="pen" pathLength="1" d="M10 42C22 10 34 4 34 16S20 50 30 48 48 20 54 26 48 48 58 46 70 22 76 28 74 48 84 46 100 14 106 10 98 48 110 46 124 28 130 32 134 48 146 44 176 34 200 30"/></svg></div>
+        <p class="tag">Requirements to working app</p>
         <h3><button type="button">Rolecall</button></h3>
         <p class="brief">Notices that show who has read them.</p>
         <div class="more split">
           <div>
-            <p>An admin sends a notice to the roles they choose. When someone reads it, their name is signed next to it, live.</p>
-            <p>The full version runs on React, FastAPI, PostgreSQL and WebSockets. The live demo has no server, so its notices stay in your own browser.</p>
+            <p class="story">As an admin, I want to see who has read a notice, so that I can follow up with the rest.</p>
+            <p class="ask">It’s done when</p>
+            <ul class="done-when">
+              <li>The admin sees a name as soon as that person marks the notice as read.</li>
+              <li>People who join a role later don’t get its old notices.</li>
+              <li>Only an admin sees who has read it.</li>
+            </ul>
+            <p class="soft">Known limit: no login yet, so sign-in comes next. Built with React, FastAPI, PostgreSQL and WebSockets. The demo has no server, so its notices stay in your browser.</p>
             <p class="links"><a class="btn tint" href="https://himelpaul.github.io/Rolecall/">Open the demo</a> <a class="btn" href="https://github.com/himelpaul/Rolecall">Code</a></p>
           </div>
           <div class="demo">
@@ -411,8 +433,15 @@
             <button class="btn" type="button" id="send">Send the notice</button>
             <p class="note">Sample names.</p>
           </div>
+          <div class="flows">
+            <div><p class="ask">Before</p><ol class="flow"><li>A notice goes out in a group chat</li><li>Some people reply, some don’t</li><li>The admin asks each one again</li></ol></div>
+            <div><p class="ask">With Rolecall</p><ol class="flow"><li>The admin picks the roles and sends it</li><li>People mark it as read</li><li>The admin sees who is left</li></ol></div>
+            <p class="soft">A sample scenario, to show what changes.</p>
+          </div>
         </div>
       </article>
+
+      <div class="card wide head sub"><h3>Study projects</h3></div>
 
       <article class="card project" id="forest">
         <div class="mini mini-trees" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -420,8 +449,8 @@
         <p class="brief">A short form, answered by two hundred small trees.</p>
         <div class="more split">
           <div>
-            <p>People answer questions about their work and background, and a model trained on survey answers says whether they might want support. It’s a random forest, so two hundred small decision trees each vote.</p>
-            <p>I built it with Django and scikit-learn as a study project. It’s not a diagnosis.</p>
+            <p>People answer questions about their work and background. Two hundred small decision trees, trained on survey answers, then vote on whether they might want support.</p>
+            <p>Built with Django and scikit-learn. It’s not a diagnosis.</p>
             <p class="links"><a class="btn" href="https://github.com/himelpaul/Mental-Health-Risk-Prediction">Code</a></p>
           </div>
           <div class="demo">
@@ -439,7 +468,7 @@
         <p class="brief">Scrambles a file in three passes, and back.</p>
         <div class="more split">
           <div>
-            <p>A C++ tool that scrambles a text file in three passes, and puts it back again. I built it to learn how ciphers work, not to guard secrets.</p>
+            <p>A C++ tool that scrambles a text file and puts it back. I built it to learn how ciphers work, not to guard secrets.</p>
             <p>Type something to see each pass.</p>
             <p class="links"><a class="btn" href="https://github.com/himelpaul/CipherX">Code</a></p>
           </div>
@@ -463,7 +492,7 @@
         <p class="brief">Finds the nearest pharmacy with your medicine.</p>
         <div class="more split">
           <div>
-            <p>Search for a medicine and it shows which pharmacies have it in stock, nearest first. An admin page keeps the stock up to date. Built in Java.</p>
+            <p>Search for a medicine and see which pharmacies have it, nearest first. An admin page keeps the stock up to date. Built in Java.</p>
             <p class="links"><a class="btn" href="https://github.com/himelpaul/MyMed">Code</a></p>
           </div>
           <div class="demo">
@@ -489,7 +518,7 @@
         <p class="brief">A website with sign-up and login.</p>
         <div class="more split">
           <div>
-            <p>A study project: pages about AI, art and travel, with sign-up and login. Passwords are stored as hashes, never as they were typed. Built with PHP and MySQL.</p>
+            <p>Pages about AI, art and travel, with sign-up and login. Passwords are stored as hashes, never as typed. Built with PHP and MySQL.</p>
             <p>Type a made-up password to see what a database would keep.</p>
             <p class="links"><a class="btn" href="https://github.com/himelpaul/Rexes-Lab">Code</a></p>
           </div>
@@ -521,13 +550,13 @@
       </div>
       <article class="card wide school c2">
         <span class="crest"><img src="assets/schools/kgc.webp" width="318" height="318" alt="Kurigram Government College logo" draggable="false"></span>
-        <div><p class="year">2020</p><h3>Kurigram Government College</h3><p class="soft">Higher Secondary Certificate<br>Science group</p></div>
-        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
+        <div><p class="year">2020</p><h3>Kurigram Government College</h3><p class="soft">Higher Secondary Certificate</p><p class="soft">Science</p></div>
+        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><circle class="glow" cx="48" cy="48" r="42"/><text class="num" x="48" y="52" text-anchor="middle">5.00</text><text class="of" x="48" y="68" text-anchor="middle">/ 5.00</text></svg>
       </article>
       <article class="card wide school c3">
         <span class="crest"><img src="assets/schools/kcsc.webp" width="210" height="210" alt="Kurigram Collectorate School and College logo" draggable="false"></span>
-        <div><p class="year">2018</p><h3>Kurigram Collectorate School and College</h3><p class="soft">Secondary School Certificate<br>Science group</p></div>
-        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><text x="48" y="56" text-anchor="middle">5.00</text></svg>
+        <div><p class="year">2018</p><h3>Kurigram Collectorate School and College</h3><p class="soft">Secondary School Certificate</p><p class="soft">Science</p></div>
+        <svg class="gpa" viewBox="0 0 96 96" role="img" aria-label="GPA 5.00 out of 5.00"><circle cx="48" cy="48" r="42" pathLength="1"/><circle class="fill" cx="48" cy="48" r="42" pathLength="1"/><circle class="glow" cx="48" cy="48" r="42"/><text class="num" x="48" y="52" text-anchor="middle">5.00</text><text class="of" x="48" y="68" text-anchor="middle">/ 5.00</text></svg>
       </article>
       <div class="card wide head sub"><h3>Achievements and certificates</h3></div>
       <article class="card wide paperwork space c2">
@@ -588,6 +617,11 @@
           <p class="address"><a class="go-link" href="mailto:himelpaul23@gmail.com">himelpaul23@gmail.com</a></p>
           <button class="btn" type="button" id="copy" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="sheet" d="M9 9h10v11H9zM5 15V4h10"/><path class="tick" pathLength="1" d="m6 12.5 4.2 4.2L18.5 8"/></svg><span>Copy email</span></button>
         </div>
+        <!-- Two clocks, side by side: the visitor's and mine (js/cards.js) -->
+        <dl class="times">
+          <div><dt>You</dt><dd id="you-time"></dd><dd class="soft" id="you-where"></dd></div>
+          <div><dt>Himel</dt><dd data-clock></dd><dd class="soft">Dhaka, <span id="ahead"></span></dd></div>
+        </dl>
         <!-- The form sends through web3forms.com. data-key holds the site's access key from there.
              It only lets people send mail to the inbox it belongs to, so it can be public. -->
         <form class="note-form" id="write" data-key="b98f7298-f1e7-4e95-b99a-6c2f41f73d1a" novalidate>
@@ -607,10 +641,8 @@
       </div>
       <a class="card go" href="https://www.linkedin.com/in/himelpaul/"><svg viewBox="0 0 120 56" aria-hidden="true"><path class="line" d="M12 28H98"/><circle class="a" cx="12" cy="28" r="12"/><circle class="b" cx="98" cy="28" r="12"/></svg><strong>LinkedIn</strong><span class="soft">linkedin.com/in/himelpaul</span></a>
       <a class="card go squares" href="https://github.com/himelpaul"><svg viewBox="0 0 120 56" aria-hidden="true"></svg><strong>GitHub</strong><span class="soft">github.com/himelpaul</span></a>
-      <a class="card go chat" href="https://www.facebook.com/its.himelpaul23"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0" y="6" width="66" height="30" rx="15"/><circle cx="20" cy="21" r="3.5"/><circle cx="33" cy="21" r="3.5"/><circle cx="46" cy="21" r="3.5"/><rect class="answer" x="60" y="24" width="56" height="28" rx="14"/></svg><strong>Facebook</strong><span class="soft">facebook.com/its.himelpaul23</span></a>
-      <a class="card go paper" href="assets/Himel_Paul_CV.pdf?v=1222"><svg viewBox="0 0 120 56" aria-hidden="true"><path pathLength="1" d="M3 8H58"/><path pathLength="1" d="M3 22H112"/><path pathLength="1" d="M3 35H98"/><path pathLength="1" d="M3 48H106"/></svg><strong>CV</strong><span class="soft">PDF</span></a>
-      <div class="card wide clock">
-        <div><strong><time data-time></time></strong><p><span data-date></span> <span class="soft">Dhaka, Bangladesh, GMT+6</span></p></div>
+            <div class="card wide clock">
+        <div><h3>Find a good time to talk</h3><p class="soft">Move the slider to a time of day where you are, and see what time it is for me.</p></div>
         <div class="heaven" id="heaven" aria-hidden="true"><i class="sunny"></i><i class="moony"></i><i class="ground"></i></div>
         <div class="years">
           <p class="year-text" aria-live="polite"><b id="mine"></b> <span id="yours"></span></p>
@@ -630,11 +662,11 @@
   <button class="btn dark-btn" type="button">Close</button>
 </dialog>
 
-<script src="js/cards.js?v=a7b2965" defer></script>
-<script src="js/landing.js?v=a7b2965" defer></script>
-<script src="js/about.js?v=a7b2965" defer></script>
-<script src="js/chat.js?v=a7b2965" defer></script>
-<script src="js/robot.js?v=a7b2965" defer></script>
-<script src="js/demos.js?v=a7b2965" defer></script>
+<script src="js/cards.js?v=1235" defer></script>
+<script src="js/landing.js?v=1235" defer></script>
+<script src="js/about.js?v=1235" defer></script>
+<script src="js/chat.js?v=1235" defer></script>
+<script src="js/robot.js?v=1235" defer></script>
+<script src="js/demos.js?v=1235" defer></script>
 </body>
 </html>

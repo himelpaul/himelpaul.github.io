@@ -3,7 +3,7 @@
 // each part gets there: a list of [milliseconds, look, easing to the next]. PACE speeds all of it up.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const OUT = 'cubic-bezier(.2, .8, .2, 1)', SPRING = 'cubic-bezier(.3, 1.5, .5, 1)', SWING = 'ease-in-out', PACE = 1.45;
+  const OUT = 'cubic-bezier(.2, .8, .2, 1)', SPRING = 'cubic-bezier(.3, 1.5, .5, 1)', SWING = 'ease-in-out', PACE = 1.45 * 1.1;
   const at = (x, y, more = '') => ({ transform: `translate(${x}px, ${y}px) ${more}` });
   const GONE = { transform: 'scale(0)' }, HOME = { transform: 'none' };
 

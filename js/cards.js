@@ -60,6 +60,7 @@
     me.style.transform = me.style.left = me.style.top = '';
     me.style.removeProperty('--disc');
     unfold(1);
+    if (!phone.matches) me.style.setProperty('--h', `${me.offsetHeight}px`); // so the stylesheet can centre it
     foot.style.opacity = '';
     if (!onLanding()) { spot = null; return; }
     const s = slot0.getBoundingClientRect(), y = scrollY;
@@ -73,7 +74,7 @@
       const d = desk.getBoundingClientRect(), k = flipped ? Math.min(1.12, (innerHeight - 130) / me.offsetHeight) : s.width / photo.offsetWidth;
       const left = s.left + s.width / 2 - me.offsetWidth / 2 * k;
       const top = flipped ? s.top + s.height / 2 - me.offsetHeight / 2 * k : s.top - photo.offsetTop * k;
-      spot = { from: { x: left, y: top + y, k }, to: { x: d.left, y: parseFloat(getComputedStyle(me).top) }, run: hero.offsetHeight };
+      spot = { from: { x: left, y: top + y, k }, to: { x: d.left, y: parseFloat(getComputedStyle(me).top) }, run: hero.offsetHeight, pad: parseFloat(getComputedStyle(desk).paddingTop) };
     }
     const r = lit.getBoundingClientRect();
     litBox = { top: r.top + y, h: r.height, n: -1 };
@@ -88,7 +89,7 @@
       const t = Math.min(1, Math.max(0, soft / spot.run));
       const e = t * t * (3 - 2 * t);
       const k = spot.from.k + (1 - spot.from.k) * e;
-      const natural = Math.max(spot.to.y, spot.run + spot.to.y - at0);
+      const natural = Math.max(spot.to.y, spot.run + spot.pad - at0);
       const x = (spot.from.x - spot.to.x) * (1 - e);
       const y = spot.from.y + (spot.to.y - spot.from.y) * e - natural;
       me.style.transform = t < 1 ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})` : '';
@@ -129,12 +130,13 @@
     if (was.open !== is.open) [pane, rest0].forEach((el) => el.animate([{ opacity: was.open }, { opacity: is.open }], run));
   }
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: 0.35 });
-  document.querySelectorAll('.claims, .hours, .award, .school, .chipline').forEach((c) => seen.observe(c));
+  document.querySelectorAll('.hours, .award, .school, .chipline').forEach((c) => seen.observe(c));
 
   const awake = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('asleep', !e.isIntersecting)));
   document.querySelectorAll('.space, .cars, .orbit, .career, .degree').forEach((c) => { c.classList.add('asleep'); awake.observe(c); });
 
   function greet(wait = 0) {
+    hands[0].classList.add('settled', 'dealt'); // so its heading shows
     if (calm.matches) return;
     words.forEach((w, n) => {
       const way = phone.matches ? [n ? 60 : -60, 0] : [(n ? -1 : 1) * Math.min(260, innerWidth * 0.16), 0];
@@ -595,8 +597,30 @@
   };
   const dhaka = clock('Asia/Dhaka', { second: '2-digit' });
   const cities = [...document.querySelectorAll('[data-zone]')].map((el) => ({ el, read: clock(el.dataset.zone) }));
+  // Contact: the visitor's own time beside mine. The city is the one their device's time zone is named after.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  const RENAMED = { Calcutta: 'Kolkata', Katmandu: 'Kathmandu', Dacca: 'Dhaka', Saigon: 'Ho Chi Minh City', Rangoon: 'Yangon', Kiev: 'Kyiv' };
+  const last = zone.split('/').at(-1).replaceAll('_', ' ');
+  const city = zone.includes('/') && !zone.startsWith('Etc/') ? `${RENAMED[last] ?? last} time` : 'Your device’s time';
+  const own = clock(undefined, { second: '2-digit' });
+  const apart = (now) => {
+    const m = 360 + now.getTimezoneOffset(), h = Math.floor(Math.abs(m) / 60), rest = Math.abs(m) % 60;
+    if (!m) return 'same time as you';
+    const long = [h && `${h} hour${h > 1 ? 's' : ''}`, rest && `${rest} minutes`].filter(Boolean).join(' ');
+    return `${long} ${m > 0 ? 'ahead of' : 'behind'} you`;
+  };
+  const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  const mine = document.querySelector('[data-clock]'), digits = ['hm', 'half', 'sec'].map((k) => me.querySelector(`[data-${k}]`));
   function tick() {
-    const now = new Date(), here = dhaka(now);
+    const now = new Date(), here = dhaka(now), yours = own(now);
+    say(digits[0], `${here.hour}:${here.minute}`);
+    say(digits[1], here.dayPeriod);
+    say(digits[2], here.second);
+    me.style.setProperty('--sec', Number(here.second) + 1);
+    say(mine, `${here.hour}:${here.minute}:${here.second}\u00a0${here.dayPeriod}`);
+    say($('you-time'), `${yours.hour}:${yours.minute}:${yours.second}\u00a0${yours.dayPeriod}`);
+    say($('you-where'), `${city}, ${yours.weekday}`);
+    say($('ahead'), `${apart(now)}, ${here.weekday}`);
     clocks.forEach((t) => { t.textContent = `${here.hour}:${here.minute}:${here.second}\u00a0${here.dayPeriod}`; });
     dates.forEach((d) => { d.textContent = `${here.weekday}, ${here.day} ${here.month} ${here.year}`; });
     cities.forEach(({ el, read }) => {

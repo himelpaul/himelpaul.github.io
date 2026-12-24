@@ -105,7 +105,7 @@
   let level = () => {};
   let gliding = 0, before = 0;
   function glide(now) {
-    const gap = scrollY - soft, dt = Math.min(0.05, (now - before) / 1000);
+    const gap = scrollY - soft, dt = Math.max(0, Math.min(0.05, (now - before) / 1000)); // never below 0: a late frame can carry an older time than `before`
     before = now;
     soft = calm.matches || Math.abs(gap) < 0.5 ? scrollY : soft + gap * (1 - Math.exp(-dt * 13));
     place();

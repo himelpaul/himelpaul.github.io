@@ -1,3 +1,20 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
+
+// If this page runs anywhere but its own address, make sure the line at the bottom credits the
+// design, with a link here. Nothing is sent, blocked or redirected. It stays off on this computer
+// and network. If the site moves to a new address, add that address to `own`.
+(() => {
+  const own = ['himelpaul.github.io', 'himelpaul-github-io.translate.goog'];
+  const here = location.hostname.replace(/\.$/, '');
+  if (!here || own.includes(here) || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)|\.local(host)?$/.test(here)) return;
+  const line = document.querySelector('.owner') || document.createElement('p'), link = document.createElement('a');
+  line.className = 'owner';
+  link.href = 'https://himelpaul.github.io/';
+  link.textContent = 'Himel';
+  line.replaceChildren('Design by ', link, '. All rights reserved.');
+  if (!line.isConnected) (document.getElementById('deck') || document.body).append(line);
+})();
+
 // The page is a hand of cards. Opening a section deals its cards out from the
 // profile card on the left (from the buttons at the bottom, on a phone), and
 // leaving it gathers them back up.

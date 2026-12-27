@@ -1,3 +1,4 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
 // About: “How I work”, as four short drawn stories. Each one plays by itself while it is on screen,
 // and a tap starts it again. The drawings in index.html stand finished, so this file only says how
 // each part gets there: a list of [milliseconds, look, easing to the next]. PACE speeds all of it up.

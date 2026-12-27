@@ -1,3 +1,4 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
 // The small working pieces inside the cards.
 (() => {
   const $ = (id) => document.getElementById(id);

@@ -1,3 +1,4 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
 // Projects: one short sample chat on the mental health card. It plays by itself.
 // Every line is written here. No model runs on this page.
 (() => {

@@ -1,3 +1,4 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
 // The landing: every skill floats around the name and photo. Skills used in the same job
 // or project are joined by a line, and light up together when one of them is touched.
 // Skills and letters can be pulled and let go. Scrolling draws the skills into the photo.

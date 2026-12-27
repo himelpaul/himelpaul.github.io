@@ -1,0 +1,49 @@
+Copyright (c) 2026 Himel Paul. All rights reserved.
+
+This is my personal portfolio (https://himelpaul.github.io). It is public so
+that people can read it. It is not a template and it is not open source.
+
+What this covers
+  - The design as built here: the page layout and styling, the profile card
+    that turns over and moves, the way the cards are dealt, stacked and
+    gathered, the skills around the photo, the drawings, the animations and
+    the small working demos.
+  - The HTML, CSS and JavaScript that make it.
+  - The writing and the case studies.
+  - My name, my photos and my CV.
+
+What you may do
+  - Read the site and the code, and learn from the ideas in them.
+  - Build something of your own from scratch, inspired by it.
+  - Link to the site, or quote a short part with my name and a link.
+
+What you may not do without my written permission
+  - Copy, republish or host this design or code, or a substantial part of it,
+    changed or unchanged. This still holds after the name, photo, jobs,
+    projects, text or colours have been replaced with your own.
+  - Present this work as your own, or remove its copyright and credit notices.
+  - Use my name, photos, CV or certificates.
+  - Sell it, or share it as a template or theme.
+
+If I give you permission
+  Keep the copyright notices in the files, and show this credit where visitors
+  can see it, with "Himel" linked to https://himelpaul.github.io:
+      Design by Himel. All rights reserved.
+
+GitHub's terms let its users view and fork public repositories on GitHub.
+Nothing else is granted here, and anything the law allows you anyway stays
+allowed. Copyright covers this code and its original visual work. It does not
+cover a general style or idea.
+
+What is not mine
+  These keep their own licenses and owners, and nothing here claims them:
+  - assets/icons/      Devicon, MIT License (see LICENSE.txt there). The logos
+                       belong to their owners.
+  - assets/dm-sans.woff2   DM Sans, SIL Open Font License
+                       (see assets/dm-sans-LICENSE.txt).
+  - assets/companies/ and assets/schools/   Logos of those companies, the
+                       university, the college and the school.
+  - The certificates   Their designs and marks belong to those who issued them.
+  - Any other name, mark or material that belongs to someone else.
+
+To ask for permission: https://himelpaul.github.io/#contact

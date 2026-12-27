@@ -4,6 +4,8 @@ Live at [himelpaul.github.io](https://himelpaul.github.io).
 
 A small site in plain HTML, CSS and JavaScript. There is nothing to install or build.
 
+© 2026 Himel Paul. All rights reserved. This is my personal site, not a template. You are welcome to read it and learn from it, but please don't republish the design or code, also not with your own name, photo and projects in it. If I have given you permission, keep the notices in the files and show "Design by Himel. All rights reserved." with a link to [himelpaul.github.io](https://himelpaul.github.io). The details, and the parts that belong to others, are in [LICENSE](LICENSE). The notes below are for my own editing.
+
 ## Edit it
 
 Open the folder in VS Code and edit:
@@ -47,6 +49,10 @@ In `index.html`, find `id="skills"` and copy one line. `data-at` holds the ids o
 ## Add a job
 
 Copy an `<article>` in the Work section, then add a line for it in `id="career"`. `--from` and `--to` count months from October 2025.
+
+## If the site moves
+
+On any address other than its own, the page makes sure the line at the bottom says "Design by Himel", with a link here. The code is at the top of `js/cards.js`. If I move to my own domain, I add it to `own` there.
 
 ## How it works
 

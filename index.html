@@ -1,12 +1,20 @@
 <!doctype html>
+<!--
+  © 2026 Himel Paul. All rights reserved.
+  The design and code of this portfolio are my own work, not a template: https://himelpaul.github.io
+  Please don't republish them with another name, photo and projects. See LICENSE in the repository.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Himel Paul, product and business analysis</title>
 <meta name="description" content="Himel Paul is a computer science graduate in Dhaka. Case studies in product and business analysis, each with a working prototype.">
+<meta name="author" content="Himel Paul">
+<meta name="copyright" content="© 2026 Himel Paul. All rights reserved.">
 <meta name="theme-color" content="#ffffff" id="tint">
 <link rel="canonical" href="https://himelpaul.github.io/">
+<link rel="license" href="https://github.com/himelpaul/himelpaul.github.io/blob/main/LICENSE">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://himelpaul.github.io/">
 <meta property="og:image" content="https://himelpaul.github.io/assets/og.png">
@@ -19,7 +27,29 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/himel.webp" as="image">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1236">
+<link rel="stylesheet" href="css/style.css?v=1237">
+<!-- Tells search engines whose site this is -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Himel Paul",
+  "url": "https://himelpaul.github.io/",
+  "author": {
+    "@type": "Person",
+    "@id": "https://himelpaul.github.io/#himel",
+    "name": "Himel Paul",
+    "url": "https://himelpaul.github.io/",
+    "image": "https://himelpaul.github.io/assets/himel.webp",
+    "sameAs": ["https://github.com/himelpaul", "https://www.linkedin.com/in/himelpaul/"]
+  },
+  "copyrightHolder": { "@id": "https://himelpaul.github.io/#himel" },
+  "copyrightYear": 2026,
+  "copyrightNotice": "Design and code © 2026 Himel Paul. All rights reserved.",
+  "creditText": "Design by Himel, himelpaul.github.io",
+  "license": "https://github.com/himelpaul/himelpaul.github.io/blob/main/LICENSE"
+}
+</script>
 <script>
   // White is the default. A visitor's own choice is remembered.
   document.documentElement.classList.add('js');
@@ -656,6 +686,9 @@
       <!-- More social links: copy the LinkedIn card above and change the address and the name -->
     </section>
 
+    <!-- Shows under every section -->
+    <p class="owner">Design by Himel. All rights reserved.</p>
+
   </div>
 </main>
 
@@ -665,7 +698,7 @@
   <button class="btn dark-btn" type="button">Close</button>
 </dialog>
 
-<script src="js/cards.js?v=1236" defer></script>
+<script src="js/cards.js?v=1237" defer></script>
 <script src="js/landing.js?v=1235" defer></script>
 <script src="js/about.js?v=1235" defer></script>
 <script src="js/chat.js?v=1235" defer></script>

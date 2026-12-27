@@ -1,3 +1,4 @@
+// Design and code © 2026 Himel Paul, himelpaul.github.io. All rights reserved. See LICENSE.
 // Education: a robot that follows a line. The line runs through five points, and three can be dragged.
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

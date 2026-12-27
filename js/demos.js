@@ -503,10 +503,12 @@
   function showYear() {
     const m = Number(year.value);
     year.style.setProperty('--at', `${m / 48 * 100}%`);
-    const name = `${MONTHS[(m + 1) % 12]} ${2022 + Math.floor((m + 1) / 12)}`;
+    // The month belongs to what happened, not to where the slider stands between two of them.
+    const [at, what] = EVENTS.filter((e) => e[0] <= m).at(-1);
+    const name = `${MONTHS[(at + 1) % 12]} ${2022 + Math.floor((at + 1) / 12)}`;
     $('year-text').children[0].textContent = name;
-    $('year-text').children[1].textContent = EVENTS.filter((e) => e[0] <= m).at(-1)[1];
-    year.setAttribute('aria-valuetext', name);
+    $('year-text').children[1].textContent = what;
+    year.setAttribute('aria-valuetext', `${name}, ${what}`);
   }
   year.addEventListener('input', showYear);
   showYear();

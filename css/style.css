@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px;
   background: var(--inset); color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; white-space: nowrap;
-  transition: scale .45s var(--spring), background-color .2s, translate .45s var(--glide);
+  transition: scale .45s var(--spring), background-color .2s, color .2s, translate .45s var(--glide);
   translate: var(--mx, 0) var(--my, 0);
 }
 .btn:hover { background: color-mix(in srgb, var(--inset) 88%, var(--ink)); }

@@ -404,9 +404,10 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .stacked > article { position: sticky; top: var(--top); }
 .stacked > article + article { top: calc(var(--top) + 8px); }
 .stacked > article + article, .stacked .last article { box-shadow: inset 0 0 0 1px var(--rim), 0 0 0 .5px var(--hair), 0 -20px 40px -26px rgb(20 23 26 / .4); }
-/* The page ends when the last card is in its place. */
-.stacked .last { position: relative; min-height: calc(100svh - var(--top) - 16px - var(--low)); }
-.desk:has(.on .stacked) { padding-bottom: var(--low); }
+/* The page ends when the last card is in its place, with the owner line (31px with its space) under it. */
+.stacked .last { position: relative; min-height: calc(100svh - var(--top) - 16px - 31px); }
+.desk:has(.on .stacked) { padding-bottom: 6px; }
+.desk:has(.on .stacked) .owner { margin-top: 6px; }
 .match { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
 .match th, .match td { text-align: right; padding: 8px 10px; font-weight: 550; transition: background-color .3s, color .3s; }
 .match th:first-child { text-align: left; }

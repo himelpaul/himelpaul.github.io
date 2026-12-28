@@ -376,7 +376,7 @@
   }
   function frame(now) {
     going = requestAnimationFrame(frame);
-    const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
+    const dt = clamp((now - last) / 1000 || 0.016, 0, 0.032); // never below 0: a late frame can carry an older time than `last`
     last = now;
     if (hero.style.visibility === 'hidden') return;
     clock += dt;

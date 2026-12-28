@@ -131,7 +131,7 @@
     nodes.forEach((n) => {
       n.far = Math.hypot(n.tx - cx, n.ty - cy) / Math.hypot(W / 2, H / 2);
       // It floats as far as the room around it allows.
-      n.float = clamp((Math.min(...nodes.map((m) => (m === n ? Infinity : Math.hypot(m.tx - n.tx, m.ty - n.ty)))) - r * 2.1) * 0.4, 3, 9);
+      n.float = clamp((Math.min(...nodes.map((m) => (m === n ? Infinity : Math.hypot(m.tx - n.tx, m.ty - n.ty)))) - r * 2.2) * 0.4, 1.5, 9);
     });
     if (calm || reborn) nodes.forEach((n) => { n.hx = n.tx; n.hy = n.ty; });
     if (calm) still();

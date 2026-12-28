@@ -71,7 +71,7 @@
     rest0.inert = ready && v < 0.03;
     me.classList.toggle('folded', v < 0.5);
   };
-  const clear = () => [me, pane, photo, ...texts].forEach((el) => { el.style.transform = el.style.opacity = ''; });
+  const clear = () => [me, pane, ...texts].forEach((el) => { el.style.transform = el.style.opacity = ''; });
   let litBox = null;
   function measure() {
     ride(false);
@@ -107,30 +107,22 @@
     litBox = { top: r.top + y, h: r.height, n: -1 };
   }
   const foot = document.querySelector('.hero-foot');
-  // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). It stays upright,
-  // goes along a slight arc and settles at the end. The photo swells as the skills land in it (js/landing.js).
-  // Then the card opens out from the photo, and its lines follow one after another.
+  // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). The photo goes
+  // straight there, shrinking evenly, with nothing else moving it. Then the card opens out from the photo, and its
+  // text follows in three groups.
   const part = (t, from, to) => { const u = Math.min(1, Math.max(0, (t - from) / (to - from))); return u * u * (3 - 2 * u); };
-  const bump = (t, from, to) => Math.sin(Math.min(1, Math.max(0, (t - from) / (to - from))) * Math.PI) ** 2;
   const pose = (t) => {
-    const lively = calm.matches ? 0 : 1, e = part(t, 0, 0.94), settle = lively * bump(t, 0.84, 1);
-    const k = (spot.from.k + (1 - spot.from.k) * e) * (1 + 0.018 * settle);
-    // The middle of the photo.
-    const cx = spot.wide / 2, cy = spot.mid, k0 = spot.from.k;
-    const px = cx + (spot.from.x - spot.to.x + (k0 - 1) * cx) * (1 - e) - 7 * settle;
-    const py = cy + (spot.from.y - spot.to.y + (k0 - 1) * cy) * (1 - e) - lively * 24 * Math.sin(Math.PI * e);
-    return {
-      px, py, k, x: px - k * cx, y: py - k * cy, open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
-      swell: 1 + lively * (0.05 * bump(t, 0.28, 0.62) + 0.014 * bump(t, 0.32, 0.56) * Math.sin(Math.max(0, t - 0.32) / 0.24 * 5 * Math.PI) ** 2),
-      line: (i) => (lively ? part(t, 0.64 + i * 0.032, 0.79 + i * 0.032) : part(t, 0.62, 0.86)),
-    };
+    const e = part(t, 0, 1), k = spot.from.k + (1 - spot.from.k) * e, x = (spot.from.x - spot.to.x) * (1 - e), y = (spot.from.y - spot.to.y) * (1 - e);
+    // px and py are the middle of the photo.
+    return { x, y, k, px: x + k * spot.wide / 2, py: y + k * spot.mid, open: part(t, 0.64, 0.88), foot: Math.min(1, Math.max(0, 1 - (e - 0.08) / 0.2)), line: (i) => (calm.matches ? part(t, 0.64, 0.88) : part(t, 0.67 + i * 0.08, 0.83 + i * 0.08)) };
   };
+  // Every part that moves, how it looks at each step, the stretch of the way in which it changes, and in how many steps.
+  // Each one is a picture of its own for the browser to move, so there are only these six.
   const moving = [
-    [me, (p) => ({ transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.k.toFixed(5)})` })],
-    [photo, (p) => ({ transform: `scale(${p.swell.toFixed(4)})` })],
-    [pane, (p) => ({ opacity: p.open.toFixed(3), transform: `scale(${(0.9 + 0.1 * p.open).toFixed(4)})` })],
-    ...texts.map((el, i) => [el, (p) => ({ opacity: p.line(i).toFixed(3), transform: `translateY(${((1 - p.line(i)) * -22).toFixed(2)}px)` })]),
-    [foot, (p) => ({ opacity: p.foot.toFixed(3) })],
+    [me, (p) => ({ transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.k.toFixed(5)})` }), 0, 1, 64],
+    [pane, (p) => ({ opacity: p.open.toFixed(3), transform: `scale(${(0.9 + 0.1 * p.open).toFixed(4)})` }), 0.64, 0.88, 16],
+    ...texts.map((el, i) => [el, (p) => ({ opacity: p.line(i).toFixed(3), transform: `translateY(${((1 - p.line(i)) * -22).toFixed(2)}px)` }), 0.64, 0.99, 24]),
+    [foot, (p) => ({ opacity: p.foot.toFixed(3) }), 0, 0.4, 16],
   ];
   const draw = (p, t) => {
     unfold(p.open);
@@ -144,10 +136,12 @@
   function ride(on) {
     if (on === rides.length > 0) return;
     if (!on) { rides.forEach((a) => a.cancel()); rides = []; return; }
-    const poses = Array.from({ length: 129 }, (_, i) => pose(i / 128));
     try {
       const timeline = new ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
-      for (const [el, look] of moving) rides.push(el.animate(poses.map(look), { timeline, rangeStart: '0px', rangeEnd: `${spot.run}px`, fill: 'both' }));
+      for (const [el, look, from, to, steps] of moving) {
+        const frames = Array.from({ length: steps + 1 }, (_, i) => look(pose(from + (to - from) * i / steps)));
+        rides.push(el.animate(frames, { timeline, rangeStart: `${from * spot.run}px`, rangeEnd: `${to * spot.run}px`, fill: 'both' }));
+      }
       rode = scrollY;
     } catch { ride(false); driven = false; }
   }

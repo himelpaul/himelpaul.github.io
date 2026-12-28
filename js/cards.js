@@ -107,27 +107,26 @@
     litBox = { top: r.top + y, h: r.height, n: -1 };
   }
   const foot = document.querySelector('.hero-foot');
-  // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). It swings a
-  // little as it goes, along a slight arc, and settles at the end. The photo swells as the skills land in it
-  // (js/landing.js). Then the card opens out from the photo, and its lines follow one after another.
+  // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). It stays upright,
+  // goes along a slight arc and settles at the end. The photo swells as the skills land in it (js/landing.js).
+  // Then the card opens out from the photo, and its lines follow one after another.
   const part = (t, from, to) => { const u = Math.min(1, Math.max(0, (t - from) / (to - from))); return u * u * (3 - 2 * u); };
   const bump = (t, from, to) => Math.sin(Math.min(1, Math.max(0, (t - from) / (to - from))) * Math.PI) ** 2;
   const pose = (t) => {
     const lively = calm.matches ? 0 : 1, e = part(t, 0, 0.94), settle = lively * bump(t, 0.84, 1);
-    const k = (spot.from.k + (1 - spot.from.k) * e) * (1 + 0.018 * settle), turn = lively * 0.075 * Math.sin(2 * Math.PI * e);
-    // The middle of the photo, which everything turns around.
+    const k = (spot.from.k + (1 - spot.from.k) * e) * (1 + 0.018 * settle);
+    // The middle of the photo.
     const cx = spot.wide / 2, cy = spot.mid, k0 = spot.from.k;
     const px = cx + (spot.from.x - spot.to.x + (k0 - 1) * cx) * (1 - e) - 7 * settle;
     const py = cy + (spot.from.y - spot.to.y + (k0 - 1) * cy) * (1 - e) - lively * 24 * Math.sin(Math.PI * e);
-    const c = Math.cos(turn), s = Math.sin(turn);
     return {
-      px, py, k, turn, x: px - k * (cx * c - cy * s), y: py - k * (cx * s + cy * c), open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
+      px, py, k, x: px - k * cx, y: py - k * cy, open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
       swell: 1 + lively * (0.05 * bump(t, 0.28, 0.62) + 0.014 * bump(t, 0.32, 0.56) * Math.sin(Math.max(0, t - 0.32) / 0.24 * 5 * Math.PI) ** 2),
       line: (i) => (lively ? part(t, 0.64 + i * 0.032, 0.79 + i * 0.032) : part(t, 0.62, 0.86)),
     };
   };
   const moving = [
-    [me, (p) => ({ transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) rotate(${p.turn.toFixed(5)}rad) scale(${p.k.toFixed(5)})` })],
+    [me, (p) => ({ transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.k.toFixed(5)})` })],
     [photo, (p) => ({ transform: `scale(${p.swell.toFixed(4)})` })],
     [pane, (p) => ({ opacity: p.open.toFixed(3), transform: `scale(${(0.9 + 0.1 * p.open).toFixed(4)})` })],
     ...texts.map((el, i) => [el, (p) => ({ opacity: p.line(i).toFixed(3), transform: `translateY(${((1 - p.line(i)) * -22).toFixed(2)}px)` })]),

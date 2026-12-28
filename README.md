@@ -28,7 +28,7 @@ To preview, use the Live Server extension, or run `python3 -m http.server` and o
 
 ## Icons
 
-The logos in `assets/icons/` come from [Devicon](https://devicon.dev) under the MIT License (see `LICENSE.txt` there). They belong to their owners and only show what I work with. The company logos in `assets/companies/` belong to those companies, and the ones in `assets/schools/` to the university, college and school.
+The logos in `assets/icons/` come from [Devicon](https://devicon.dev) under the MIT License (see `LICENSE.txt` there), and `chatgpt`, `claude`, `claudecode`, `gemini` and `muse` from [Lobe Icons](https://github.com/lobehub/lobe-icons), also under the MIT License (see `LICENSE-lobe-icons.txt` there). They belong to their owners and only show what I work with. The company logos in `assets/companies/` belong to those companies, and the ones in `assets/schools/` to the university, college and school.
 
 ## The contact form
 

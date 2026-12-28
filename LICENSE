@@ -37,8 +37,10 @@ cover a general style or idea.
 
 What is not mine
   These keep their own licenses and owners, and nothing here claims them:
-  - assets/icons/      Devicon, MIT License (see LICENSE.txt there). The logos
-                       belong to their owners.
+  - assets/icons/      Devicon, MIT License (see LICENSE.txt there), and for the
+                       AI tools Lobe Icons, MIT License (see
+                       LICENSE-lobe-icons.txt there). The logos belong to
+                       their owners.
   - assets/dm-sans.woff2   DM Sans, SIL Open Font License
                        (see assets/dm-sans-LICENSE.txt).
   - assets/companies/ and assets/schools/   Logos of those companies, the

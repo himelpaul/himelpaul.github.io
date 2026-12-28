@@ -269,7 +269,7 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .dark .skills img[src*="muse"] { filter: brightness(1.6); }
 .dark .skills img[src*="pandas"] { filter: brightness(2.6); }
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.js .skills { position: absolute; inset: 0; z-index: 1; display: block; overflow: clip; pointer-events: none; }
+.js .skills { --tone: var(--c2); position: absolute; inset: 0; z-index: 1; display: block; overflow: clip; pointer-events: none; }
 .js .skills button { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: pan-y; will-change: transform; }
 .js .skills button:active { cursor: grabbing; }
 .skills img { transition: rotate .4s var(--spring), scale .4s var(--spring); }

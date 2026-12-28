@@ -27,7 +27,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/himel.webp" as="image">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1242">
+<link rel="stylesheet" href="css/style.css?v=1244">
 <!-- Tells search engines whose site this is -->
 <script type="application/ld+json">
 {
@@ -94,7 +94,8 @@
     </ul>
   </div>
   <!-- Skills. They sit around the photo in this order, clockwise from the left. data-at holds the ids of the
-       jobs and projects a skill was used in, and skills that share one are joined by a line. -->
+       jobs and projects a skill was used in, and skills that share one are joined by a line. "ai" is no job
+       or project. It joins the AI tools. -->
   <ul class="skills" id="skills" aria-label="What I work with">
     <li><button type="button" data-at="technonext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Data analysis</span></button></li>
     <li><button type="button" data-at="foodie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 4 3 5-7M15 6h4v4"/></svg><span>Business analysis</span></button></li>
@@ -135,12 +136,12 @@
     <li><button type="button" data-at="rexeslab"><img src="assets/icons/javascript.svg" width="22" height="22" alt="" draggable="false"><span>JavaScript</span></button></li>
     <li><button type="button" data-at="rexeslab"><img src="assets/icons/mysql.svg" width="22" height="22" alt="" draggable="false"><span>MySQL</span></button></li>
     <li><button type="button" data-at="rexeslab"><img src="assets/icons/php.svg" width="22" height="22" alt="" draggable="false"><span>PHP</span></button></li>
-    <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5"/></svg><span>AI tools</span></button></li>
-    <li><button type="button"><img class="mono" src="assets/icons/chatgpt.svg" width="22" height="22" alt="" draggable="false"><span>ChatGPT</span></button></li>
-    <li><button type="button"><img src="assets/icons/claude.svg" width="22" height="22" alt="" draggable="false"><span>Claude</span></button></li>
-    <li><button type="button"><img src="assets/icons/gemini.svg" width="22" height="22" alt="" draggable="false"><span>Gemini</span></button></li>
-    <li><button type="button"><img src="assets/icons/claudecode.svg" width="22" height="22" alt="" draggable="false"><span>Claude Code</span></button></li>
-    <li><button type="button"><img src="assets/icons/muse.svg" width="22" height="22" alt="" draggable="false"><span>Muse</span></button></li>
+    <li><button type="button" data-at="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5"/></svg><span>AI tools</span></button></li>
+    <li><button type="button" data-at="ai"><img class="mono" src="assets/icons/chatgpt.svg" width="22" height="22" alt="" draggable="false"><span>ChatGPT</span></button></li>
+    <li><button type="button" data-at="ai"><img src="assets/icons/claude.svg" width="22" height="22" alt="" draggable="false"><span>Claude</span></button></li>
+    <li><button type="button" data-at="ai"><img src="assets/icons/gemini.svg" width="22" height="22" alt="" draggable="false"><span>Gemini</span></button></li>
+    <li><button type="button" data-at="ai"><img src="assets/icons/claudecode.svg" width="22" height="22" alt="" draggable="false"><span>Claude Code</span></button></li>
+    <li><button type="button" data-at="ai"><img src="assets/icons/muse.svg" width="22" height="22" alt="" draggable="false"><span>Muse</span></button></li>
   </ul>
 </header>
 
@@ -704,7 +705,7 @@
 </dialog>
 
 <script src="js/cards.js?v=1241" defer></script>
-<script src="js/landing.js?v=1239" defer></script>
+<script src="js/landing.js?v=1240" defer></script>
 <script src="js/about.js?v=1235" defer></script>
 <script src="js/chat.js?v=1235" defer></script>
 <script src="js/robot.js?v=1235" defer></script>

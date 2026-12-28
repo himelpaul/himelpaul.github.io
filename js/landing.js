@@ -136,9 +136,10 @@
     if (calm || reborn) nodes.forEach((n) => { n.hx = n.tx; n.hy = n.ty; });
     if (calm) still();
   }
+  // Each job or project has its own colour. A group that is neither, like the AI tools, takes the one of the list.
   function paint() {
     ink = getComputedStyle(root).getPropertyValue('--ink').trim();
-    tones = Object.fromEntries(places.map((p) => [p, getComputedStyle($(p)).getPropertyValue('--tone').trim()]));
+    tones = Object.fromEntries(places.map((p) => [p, getComputedStyle($(p) ?? list).getPropertyValue('--tone').trim()]));
     if (calm && W) still();
   }
 

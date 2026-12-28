@@ -216,9 +216,10 @@
   }
   let blank = false;
   function draw(show = 1) {
-    if (show <= 0 && blank) return; // already empty
+    if (show <= 0 && blank) return; // already empty, and out of the picture
     pen.clearRect(0, 0, W, H);
     blank = show <= 0;
+    canvas.style.visibility = blank ? 'hidden' : '';
     if (blank) return;
     if (!calm) dots();
     pen.lineCap = 'round';
@@ -226,7 +227,10 @@
     pen.strokeStyle = ink;
     pen.lineWidth = 1.2;
     pen.globalAlpha = 0.17 * show;
-    edges.forEach((e) => { if (!e.quiet) trace(e.points, 1); });
+    // All the faint lines in one stroke, since drawing dashes is slow.
+    pen.beginPath();
+    for (const e of edges) if (!e.quiet) e.points.forEach((p, i) => (i ? pen.lineTo(p[0], p[1]) : pen.moveTo(p[0], p[1])));
+    pen.stroke();
     pen.setLineDash([]);
     pen.lineWidth = 2.2;
     for (const e of edges) {
@@ -241,7 +245,11 @@
     }
     pen.globalAlpha = 1;
   }
-  const put = (n, scale) => { n.el.style.transform = `translate(${(n.x - r).toFixed(1)}px, ${(n.y - r).toFixed(1)}px) scale(${scale.toFixed(3)})`; };
+  const put = (n, scale) => {
+    if (scale < 0.0005 && n.away) return; // it has gone into the photo already
+    n.away = scale < 0.0005;
+    n.el.style.transform = `translate(${(n.x - r).toFixed(1)}px, ${(n.y - r).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+  };
 
   // With less motion asked for: the same picture, holding still.
   function still() {

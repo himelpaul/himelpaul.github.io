@@ -63,17 +63,19 @@
   const photo = $('photo'), pane = me.querySelector('.front .pane'), rest0 = me.querySelector('.rest');
   let open01 = 1, flipped = false;
   // How much of the card is showing: 0 is the round photo alone, 1 is the whole card.
+  const lowered = (v) => `translateY(${((1 - v) * -26).toFixed(2)}px)`;
   const unfold = (v) => {
-    if (v === open01) return;
     open01 = v;
     pane.style.opacity = v;
     rest0.style.opacity = v;
-    rest0.style.transform = v < 1 ? `translateY(${(1 - v) * -26}px)` : '';
+    rest0.style.transform = v < 1 ? lowered(v) : '';
     rest0.style.visibility = v < 0.03 ? 'hidden' : '';
+    rest0.inert = false;
     me.classList.toggle('folded', v < 0.5);
   };
   let litBox = null;
   function measure() {
+    ride(false);
     me.style.transform = me.style.left = me.style.top = me.style.width = '';
     me.classList.remove('loose');
     hero.photoAt = null;
@@ -103,17 +105,53 @@
     litBox = { top: r.top + y, h: r.height, n: -1 };
   }
   const foot = document.querySelector('.hero-foot');
-  // `soft` follows the scroll a moment behind it, so the card glides even when a mouse wheel jumps.
+  // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left).
+  const pose = (t) => {
+    const e = t * t * (3 - 2 * t);
+    return {
+      x: (spot.from.x - spot.to.x) * (1 - e), y: (spot.from.y - spot.to.y) * (1 - e), k: spot.from.k + (1 - spot.from.k) * e,
+      open: Math.max(0, Math.min(1, (e - 0.74) / 0.24)), foot: Math.max(0, Math.min(1, 1 - (e - 0.08) / 0.2)),
+    };
+  };
+  const moved = (p) => `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.k.toFixed(5)})`;
+  const draw = (p, t) => { me.style.transform = t < 1 ? moved(p) : ''; unfold(p.open); foot.style.opacity = p.foot.toFixed(2); };
+
+  // Where the browser can tie an animation to the scroll, it moves the card by itself: each part is drawn once,
+  // and then follows the scroll at every frame the screen can show, however busy this page's code is.
+  // Elsewhere, or if the browser turns out not to follow, place() draws each step as before.
+  let driven = 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype, proved = false, rides = [], rode = 0;
+  function ride(on) {
+    if (on === rides.length > 0) return;
+    if (!on) { rides.forEach((a) => a.cancel()); rides = []; return; }
+    const poses = Array.from({ length: 65 }, (_, i) => pose(i / 64));
+    try {
+      const timeline = new ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
+      const tie = (el, look) => rides.push(el.animate(poses.map(look), { timeline, rangeStart: '0px', rangeEnd: `${spot.run}px`, fill: 'both' }));
+      tie(me, (p) => ({ transform: moved(p) }));
+      tie(pane, (p) => ({ opacity: p.open }));
+      tie(rest0, (p) => ({ opacity: p.open, transform: lowered(p.open) }));
+      tie(foot, (p) => ({ opacity: p.foot }));
+      rode = scrollY;
+    } catch { ride(false); driven = false; }
+  }
+  // Is the card where the scroll says it should be? If not, the code takes over.
+  function follows(t, room) {
+    if (me.getAnimations().length > 1) return true; // it is also turning or flying in just now
+    const m = new DOMMatrix(getComputedStyle(me).transform), p = pose(t);
+    if (Math.hypot(m.e - p.x, m.f - p.y) <= room) return true;
+    driven = false;
+    ride(false);
+    return false;
+  }
+
+  // Without that, `soft` follows the scroll a moment behind it, so the card glides even when a mouse wheel jumps.
   let soft = 0;
   function place() {
     const at0 = scrollY;
     strip.classList.toggle('clear', onLanding() && at0 < 4); // the landing fills the whole window
     if (spot) {
-      const t = Math.min(1, Math.max(0, soft / spot.run));
-      const e = t * t * (3 - 2 * t);
-      const k = spot.from.k + (1 - spot.from.k) * e;
-      const x = (spot.from.x - spot.to.x) * (1 - e);
-      const y = (spot.from.y - spot.to.y) * (1 - e);
+      if (driven) soft = at0;
+      const t = Math.min(1, Math.max(0, soft / spot.run)), p = pose(t);
       // On its way the card is fixed to the window, so scrolling itself never moves it and nothing has to
       // be corrected in each frame. It goes back into the page a little after it has arrived.
       const loose = t < 1 || at0 < spot.change;
@@ -122,10 +160,19 @@
         me.style.left = loose ? `${spot.to.x}px` : '';
         me.style.width = loose ? `${spot.wide}px` : '';
       }
-      hero.photoAt = { x: spot.to.x + x + k * spot.wide / 2, y: spot.to.y + y + k * spot.mid }; // for js/landing.js, which then measures nothing
-      me.style.transform = t < 1 ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})` : '';
-      unfold(Math.max(0, Math.min(1, (e - 0.74) / 0.24)));
-      foot.style.opacity = Math.max(0, Math.min(1, 1 - (e - 0.08) / 0.2)).toFixed(2);
+      hero.photoAt = { x: spot.to.x + p.x + p.k * spot.wide / 2, y: spot.to.y + p.y + p.k * spot.mid }; // for js/landing.js, which then measures nothing
+      if (driven && !proved && rides.length && Math.abs(at0 - rode) > spot.run * 0.25) proved = follows(t, 60);
+      if (driven && at0 < spot.run + innerHeight * 0.25) {
+        if (!rides.length) { draw(p, t); ride(true); }
+        // The text stays drawn while it can't be seen, so that it is ready. It can't be reached until it shows.
+        open01 = p.open;
+        rest0.style.visibility = '';
+        rest0.inert = p.open < 0.03;
+        me.classList.toggle('folded', p.open < 0.5);
+      } else {
+        ride(false);
+        draw(p, t);
+      }
       if (t > 0.6) level();
     }
     if (onLanding() && litBox) {
@@ -138,12 +185,25 @@
   function glide(now) {
     const gap = scrollY - soft, dt = Math.max(0, Math.min(0.05, (now - before) / 1000)); // never below 0: a late frame can carry an older time than `before`
     before = now;
-    soft = calm.matches || Math.abs(gap) < 0.5 ? scrollY : soft + gap * (1 - Math.exp(-dt * 13));
+    soft = calm.matches || driven || Math.abs(gap) < 0.5 ? scrollY : soft + gap * (1 - Math.exp(-dt * 13));
     place();
     gliding = soft === scrollY ? 0 : requestAnimationFrame(glide);
   }
   addEventListener('scroll', () => { if (!gliding) { before = performance.now(); gliding = requestAnimationFrame(glide); } }, { passive: true });
   addEventListener('resize', () => { measure(); place(); });
+  // Once the page rests, the card is drawn afresh at the size it has there, so the photo and the text are sharp.
+  let quiet = 0;
+  addEventListener('scroll', () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+      if (!rides.length) return;
+      const t = Math.min(1, Math.max(0, scrollY / spot.run));
+      follows(t, 3);
+      ride(false);
+      draw(pose(t), t);
+      if (t < 1) requestAnimationFrame(() => requestAnimationFrame(place)); // ready for the next scroll
+    }, 160);
+  }, { passive: true });
 
   // Carry the profile card from wherever it was to wherever it now belongs.
   const where = () => ({ r: photo.getBoundingClientRect(), open: open01 });

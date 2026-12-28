@@ -250,15 +250,15 @@
     }
     pen.globalAlpha = 1;
   }
-  const put = (n, rest, scale) => {
+  const put = (n, scale) => {
     if (scale < 0.0005 && n.away) return; // it has gone into the photo already
     n.away = scale < 0.0005;
-    n.el.style.transform = `translate(${(n.x - r).toFixed(1)}px, ${(n.y - r).toFixed(1)}px) ${rest ? `rotate(${(n.tip * rest).toFixed(3)}rad) ` : ''}scale(${scale.toFixed(3)})`;
+    n.el.style.transform = `translate(${(n.x - r).toFixed(1)}px, ${(n.y - r).toFixed(1)}px) rotate(${n.tip.toFixed(3)}rad) scale(${scale.toFixed(3)})`;
   };
 
   // With less motion asked for: the same picture, holding still.
   function still() {
-    nodes.forEach((n) => { n.x = n.hx; n.y = n.hy; put(n, 0, n.deep); });
+    nodes.forEach((n) => { n.x = n.hx; n.y = n.hy; put(n, n.deep); });
     edges.forEach((e) => { curve(e); e.lit = e.place === lit ? 1 : 0; });
     draw();
   }
@@ -290,15 +290,14 @@
     return { x: home.left + home.width / 2 - frame.left, y: home.top + home.height / 2 - frame.top };
   }
   function moveSkills(dt, gone) {
-    const slide = Math.min(1, dt * 6), rest = 1 - clamp(gone * 20), to = gone > 0 ? photoSpot() : null;
+    const slide = Math.min(1, dt * 6), to = gone > 0 ? photoSpot() : null;
     const px = to ? to.x : cx, py = to ? to.y : cy;
     for (const n of nodes) {
       n.hx += (n.tx - n.hx) * slide; n.hy += (n.ty - n.hy) * slide;
       if (held?.n === n) settle(n, held.dx, held.dy, 420, 26, dt); else settle(n, 0, 0, 30, 3.4, dt);
       const age = clock - born - n.far * 0.5, p = age > 0 ? arrive(age / 1.1) : 0;
       // At rest each one floats on its own slow loop, tips a little and breathes. Nearer ones move more.
-      // As soon as the page scrolls, `rest` goes to 0 and that calms down, so the way into the photo is all that moves.
-      const a = clock * 0.5 + n.i * 1.9, b = clock * 0.31 + n.i * 2.7, wide = n.float * n.deep * (0.3 + 0.7 * rest);
+      const a = clock * 0.5 + n.i * 1.9, b = clock * 0.31 + n.i * 2.7, wide = n.float * n.deep;
       let x = cx + (n.hx - cx) * p + n.ox + (Math.cos(a) * 0.65 + Math.sin(b) * 0.35) * wide - look.x * 40 * (n.deep - 0.7);
       let y = cy + (n.hy - cy) * p + n.oy + (Math.sin(a * 1.15) * 0.65 + Math.cos(b * 0.9) * 0.35) * wide - look.y * 30 * (n.deep - 0.7);
       // Scrolling: the nearest go first, each on a small curve, and shrink as they reach the photo.
@@ -309,7 +308,7 @@
       const big = n === near || held?.n === n ? 1.22 : lit && n.at.includes(lit) ? 1.12 : 1;
       n.size += (big - n.size) * Math.min(1, dt * 8);
       n.tip += ((big > 1 ? 0 : Math.sin(a * 0.9 + 1) * 0.09) - n.tip) * Math.min(1, dt * 5);
-      put(n, rest, n.deep * n.size * (1 + 0.025 * rest * Math.sin(b * 1.7)) * clamp(age / 0.4) * (1 - g ** 3));
+      put(n, n.deep * n.size * (1 + 0.025 * Math.sin(b * 1.7)) * clamp(age / 0.4) * (1 - g ** 3));
     }
   }
   function moveHub(dt, gone) {
@@ -349,10 +348,9 @@
     look.x += (aim.x - look.x) * Math.min(1, dt * 3); look.y += (aim.y - look.y) * Math.min(1, dt * 3);
     moveLetters(dt);
     moveSkills(dt, gone);
-    const show = clamp(1 - gone * 4) * clamp((clock - born - 0.5) * 1.6);
-    edges.forEach((e) => { if (show > 0 || !e.points.length) curve(e); e.lit = clamp(e.lit + (e.place === lit ? dt * 1.9 : -dt * 2.6)); });
+    edges.forEach((e) => { curve(e); e.lit = clamp(e.lit + (e.place === lit ? dt * 1.9 : -dt * 2.6)); });
     moveHub(dt, gone);
-    draw(show);
+    draw(clamp(1 - gone * 4) * clamp((clock - born - 0.5) * 1.6));
   }
 
   // Runs only while the landing can be seen. The skills come out of the photo each time it opens.

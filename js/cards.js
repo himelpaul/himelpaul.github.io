@@ -578,7 +578,15 @@
       if (raised) { nameLetters.forEach((l) => lift(l, 0)); words.forEach((w) => { w.style.transform = ''; }); raised = false; }
     };
     level = settle;
-    addEventListener('resize', () => { letterAt = null; });
+    const forget = () => { letterAt = null; };
+    addEventListener('resize', forget);
+    document.fonts?.ready.then(forget);
+    // Where a letter belongs in the page, whatever is moving it just now.
+    const placeOf = (el) => {
+      let x = el.offsetWidth / 2, y = el.offsetHeight / 2;
+      for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      return { x, y };
+    };
     const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
     // Browsers also send a move when the page scrolls under a still mouse. So where things are is worked out, not read:
     // reading it in the middle of a scroll makes the page do its layout again in every frame.
@@ -592,7 +600,7 @@
       const x = clamp((cx - eye.x) / (landing ? innerWidth / 2 : me.offsetWidth / 2)), y = clamp((cy - eye.y) / (landing ? innerHeight / 2 : me.offsetHeight / 2));
       if (landing) {
         raised = true;
-        letterAt ??= nameLetters.map((l) => { const m = middle(l); return { x: m.x, y: m.y + scrollY }; });
+        letterAt ??= nameLetters.map(placeOf);
         const reach = innerWidth * 0.13;
         nameLetters.forEach((l, i) => lift(l, Math.max(0, 1 - Math.hypot(cx - letterAt[i].x, cy + scrollY - letterAt[i].y) / reach)));
         words.forEach((w, n) => { w.style.transform = `translate(${(x * (n ? 8 : -8)).toFixed(1)}px, ${(y * -5).toFixed(1)}px)`; });

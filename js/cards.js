@@ -71,14 +71,15 @@
     rest0.inert = ready && v < 0.03;
     me.classList.toggle('folded', v < 0.5);
   };
-  const clear = () => [me, pane, photo, ...texts].forEach((el) => { el.style.transform = el.style.opacity = ''; });
+  const clear = () => [me, pane, ...texts].forEach((el) => { el.style.transform = el.style.opacity = ''; });
   let litBox = null;
   function measure() {
     ride(false);
+    steps = null;
     clear();
     me.style.left = me.style.top = me.style.width = '';
     me.classList.remove('loose');
-    hero.photoAt = null;
+    hero.route = null;
     me.style.removeProperty('--disc');
     unfold(1);
     if (!phone.matches) me.style.setProperty('--h', `${me.offsetHeight}px`); // so the stylesheet can centre it
@@ -105,6 +106,9 @@
     }
     const r = lit.getBoundingClientRect();
     litBox = { top: r.top + y, h: r.height, n: -1 };
+    // Where the photo is in the window when `t` of the landing has scrolled by, for js/landing.js.
+    if (spot) hero.route = (t) => { const p = pose(t); return { x: spot.to.x + p.px, y: spot.to.y + p.py }; };
+    hero.dispatchEvent(new Event('route'));
   }
   const foot = document.querySelector('.hero-foot');
   // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). It stays upright,
@@ -117,17 +121,18 @@
     const k = (spot.from.k + (1 - spot.from.k) * e) * (1 + 0.018 * settle);
     // The middle of the photo.
     const cx = spot.wide / 2, cy = spot.mid, k0 = spot.from.k;
+    // The photo swells as the skills land in it. The rest of the card can't be seen until that is over, so the whole
+    // card swells, and the photo needs no layer of its own.
+    const swell = flipped ? 1 : 1 + lively * (0.05 * bump(t, 0.28, 0.62) + 0.014 * bump(t, 0.32, 0.56) * Math.sin(Math.max(0, t - 0.32) / 0.24 * 5 * Math.PI) ** 2), size = k * swell;
     const px = cx + (spot.from.x - spot.to.x + (k0 - 1) * cx) * (1 - e) - 7 * settle;
     const py = cy + (spot.from.y - spot.to.y + (k0 - 1) * cy) * (1 - e) - lively * 24 * Math.sin(Math.PI * e);
     return {
-      px, py, k, x: px - k * cx, y: py - k * cy, open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
-      swell: 1 + lively * (0.05 * bump(t, 0.28, 0.62) + 0.014 * bump(t, 0.32, 0.56) * Math.sin(Math.max(0, t - 0.32) / 0.24 * 5 * Math.PI) ** 2),
+      px, py, k: size, x: px - size * cx, y: py - size * cy, open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
       line: (i) => (lively ? part(t, 0.64 + i * 0.032, 0.79 + i * 0.032) : part(t, 0.62, 0.86)),
     };
   };
   const moving = [
     [me, (p) => ({ transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.k.toFixed(5)})` })],
-    [photo, (p) => ({ transform: `scale(${p.swell.toFixed(4)})` })],
     [pane, (p) => ({ opacity: p.open.toFixed(3), transform: `scale(${(0.9 + 0.1 * p.open).toFixed(4)})` })],
     ...texts.map((el, i) => [el, (p) => ({ opacity: p.line(i).toFixed(3), transform: `translateY(${((1 - p.line(i)) * -22).toFixed(2)}px)` })]),
     [foot, (p) => ({ opacity: p.foot.toFixed(3) })],
@@ -140,31 +145,45 @@
   // Where the browser can tie an animation to the scroll, it moves the card by itself: each part is drawn once,
   // and then follows the scroll at every frame the screen can show, however busy this page's code is.
   // Elsewhere, or if the browser turns out not to follow, place() draws each step as before.
-  let driven = 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype, proved = false, rides = [], rode = 0;
+  let driven = 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype, proved = false, rides = [], rode = 0, steps = null;
+  // The steps of every part along the way, worked out once for a window size. Where a part stands still, the steps in between are left out.
+  function plan() {
+    const poses = Array.from({ length: 129 }, (_, i) => pose(i / 128));
+    return moving.map(([el, look]) => {
+      const all = poses.map((p, i) => ({ ...look(p), offset: i / 128 })), same = (a, b) => a.transform === b.transform && a.opacity === b.opacity;
+      return [el, all.filter((f, i) => !i || i === 128 || !same(f, all[i - 1]) || !same(f, all[i + 1]))];
+    });
+  }
   function ride(on) {
     if (on === rides.length > 0) return;
     if (!on) { rides.forEach((a) => a.cancel()); rides = []; return; }
-    const poses = Array.from({ length: 129 }, (_, i) => pose(i / 128));
+    steps ??= plan();
     try {
       const timeline = new ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
-      for (const [el, look] of moving) rides.push(el.animate(poses.map(look), { timeline, rangeStart: '0px', rangeEnd: `${spot.run}px`, fill: 'both' }));
+      for (const [el, frames] of steps) rides.push(el.animate(frames, { timeline, rangeStart: '0px', rangeEnd: `${spot.run}px`, fill: 'both' }));
       rode = scrollY;
-    } catch { ride(false); driven = false; }
+    } catch { untie(); }
   }
+  function untie() {
+    driven = hero.tied = false;
+    ride(false);
+    hero.dispatchEvent(new Event('route'));
+  }
+  hero.tied = driven; // js/landing.js goes by this
   // Is the card where the scroll says it should be? If not, the code takes over.
   function follows(t, room) {
     if (me.getAnimations().length > 1) return true; // it is also turning or flying in just now
     const m = new DOMMatrix(getComputedStyle(me).transform), p = pose(t);
     if (Math.hypot(m.e - p.x, m.f - p.y) <= room) return true;
-    driven = false;
-    ride(false);
+    untie();
     return false;
   }
 
   // Without that, `soft` follows the scroll a moment behind it, so the card glides even when a mouse wheel jumps.
-  let soft = 0;
+  let soft = 0, was0 = 0;
   function place() {
-    const at0 = scrollY;
+    const at0 = scrollY, up = at0 < was0;
+    was0 = at0;
     strip.classList.toggle('clear', onLanding() && at0 < 4); // the landing fills the whole window
     if (spot) {
       if (driven) soft = at0;
@@ -177,9 +196,9 @@
         me.style.left = loose ? `${spot.to.x}px` : '';
         me.style.width = loose ? `${spot.wide}px` : '';
       }
-      hero.photoAt = { x: spot.to.x + p.px, y: spot.to.y + p.py }; // for js/landing.js, which then measures nothing
       if (driven && !proved && rides.length && Math.abs(at0 - rode) > spot.run * 0.25) proved = follows(t, 60);
-      if (driven && at0 < spot.run + innerHeight * 0.25) {
+      // Once it has arrived it needs no animation, until the page comes back up towards it.
+      if (driven && (at0 < spot.run || ((up || rides.length) && at0 < spot.run + innerHeight * 0.25))) {
         if (!rides.length) { draw(p, t); ride(true); }
         unfold(p.open, true);
       } else {
@@ -204,17 +223,18 @@
   }
   addEventListener('scroll', () => { if (!gliding) { before = performance.now(); gliding = requestAnimationFrame(glide); } }, { passive: true });
   addEventListener('resize', () => { measure(); place(); });
-  // Once the page rests, the card is drawn afresh at the size it has there, so the photo and the text are sharp.
+  // Once the page rests with the card at its place, it is drawn afresh at its own size, so the photo and the text are
+  // sharp. On the way it stays as it is: drawing it again at every pause of a mouse wheel cost more than the move itself.
   let quiet = 0;
   addEventListener('scroll', () => {
     clearTimeout(quiet);
     quiet = setTimeout(() => {
       if (!rides.length) return;
       const t = Math.min(1, Math.max(0, scrollY / spot.run));
-      follows(t, 3);
+      if (!follows(t, 3)) return place();
+      if (t < 1) return;
       ride(false);
       draw(pose(t), t);
-      if (t < 1) requestAnimationFrame(() => requestAnimationFrame(place)); // ready for the next scroll
     }, 160);
   }, { passive: true });
 
@@ -464,7 +484,7 @@
       // On the landing the back is a whole card, so it needs its own size and place.
       flipped = !f;
       const was = me.getBoundingClientRect();
-      if (!phone.matches && scrollY < spot?.run * 0.4) {
+      if (spot) {
         const m0 = new DOMMatrix(getComputedStyle(me).transform);
         measure(); place();
         if (!calm.matches && was.width) me.animate([{ transform: m0.toString() }, { transform: getComputedStyle(me).transform }], { duration: 700, easing: 'cubic-bezier(.3, 1.1, .35, 1)' });
@@ -551,32 +571,30 @@
 
   // On the landing the photo and name follow the pointer a little. Elsewhere only the card does.
   if (mouse) {
-    let boxes = null, last = null, waiting = false;
+    let letterAt = null, last = null, waiting = false, raised = false;
     const settle = () => {
       tilt.style.transform = '';
       img.style.transform = '';
-      if (boxes) { nameLetters.forEach((l) => lift(l, 0)); words.forEach((w) => { w.style.transform = ''; }); }
+      if (raised) { nameLetters.forEach((l) => lift(l, 0)); words.forEach((w) => { w.style.transform = ''; }); raised = false; }
     };
     level = settle;
-    const forget = () => { boxes = null; };
-    addEventListener('resize', forget);
-    addEventListener('scroll', forget, { passive: true });
-    // Read positions once, then only write: nothing here makes the page work out its layout again.
+    addEventListener('resize', () => { letterAt = null; });
+    const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+    // Browsers also send a move when the page scrolls under a still mouse. So where things are is worked out, not read:
+    // reading it in the middle of a scroll makes the page do its layout again in every frame.
     const update = () => {
       waiting = false;
       const { x: cx, y: cy, on } = last;
       const landing = onLanding() && scrollY < innerHeight * 0.6;
       if (held?.moved || (!landing && !on)) return settle();
-      if (!boxes) {
-        const r = photo.getBoundingClientRect(), mine = me.getBoundingClientRect();
-        boxes = { photo: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, card: mine, letters: nameLetters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }) };
-      }
       const clamp = (v) => Math.max(-1, Math.min(1, v));
-      const x = clamp((cx - boxes.photo.x) / (landing ? innerWidth / 2 : boxes.card.width / 2));
-      const y = clamp((cy - boxes.photo.y) / (landing ? innerHeight / 2 : boxes.card.height / 2));
+      const eye = landing && hero.route ? hero.route(Math.min(1, scrollY / spot.run)) : middle(photo);
+      const x = clamp((cx - eye.x) / (landing ? innerWidth / 2 : me.offsetWidth / 2)), y = clamp((cy - eye.y) / (landing ? innerHeight / 2 : me.offsetHeight / 2));
       if (landing) {
+        raised = true;
+        letterAt ??= nameLetters.map((l) => { const m = middle(l); return { x: m.x, y: m.y + scrollY }; });
         const reach = innerWidth * 0.13;
-        nameLetters.forEach((l, i) => lift(l, Math.max(0, 1 - Math.hypot(cx - boxes.letters[i].x, cy - boxes.letters[i].y) / reach)));
+        nameLetters.forEach((l, i) => lift(l, Math.max(0, 1 - Math.hypot(cx - letterAt[i].x, cy + scrollY - letterAt[i].y) / reach)));
         words.forEach((w, n) => { w.style.transform = `translate(${(x * (n ? 8 : -8)).toFixed(1)}px, ${(y * -5).toFixed(1)}px)`; });
       }
       tilt.style.transform = `rotateX(${(-y * (landing ? 9 : 4)).toFixed(2)}deg) rotateY(${(x * (landing ? 13 : 6)).toFixed(2)}deg)`;
@@ -731,9 +749,8 @@
     }
     if (i) deal(hands[i], 500); else { hold(cardsOf(hands[0])); greet(620); }
   }
-  const font = document.fonts ? document.fonts.load('650 40px "DM Sans"') : Promise.resolve();
-  // Hold the first paint of the cards until the font is in, but never for long.
-  desk.style.visibility = hero.style.visibility = 'hidden';
-  const go = () => { desk.style.visibility = hero.style.visibility = ''; start(); };
-  Promise.race([font, new Promise((r) => setTimeout(r, 900))]).then(go, go);
+  // The page stays hidden (see .opening in the stylesheet) until the font and the photo are in, but never for long.
+  const font = document.fonts ? document.fonts.load('650 40px "DM Sans"') : null;
+  const go = () => { root.classList.remove('opening'); start(); };
+  Promise.race([Promise.allSettled([font, img.decode?.()]), new Promise((r) => setTimeout(r, 1200))]).then(go);
 })();

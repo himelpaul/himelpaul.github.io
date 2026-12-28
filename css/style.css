@@ -220,6 +220,8 @@ html:not(.js) [data-turn] { display: none; }
 
 /* ---------- Landing ---------- */
 .hero { --slot: min(356px, 26vw, 46svh); position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding: 84px clamp(28px, 4vw, 64px) 34px; }
+.opening :is(.desk, .hero) { visibility: hidden; animation: reveal 0s 8s forwards; } /* if something goes wrong, not for ever */
+@keyframes reveal { to { visibility: visible; } }
 .js .hero { display: none; }
 .js [data-at="about"].hero { display: grid; }
 h1 {
@@ -261,7 +263,6 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .skills [data-side="right"] span { top: 50%; left: 100%; translate: var(--off) -50%; }
 .skills [data-side="left"] span { top: 50%; left: auto; right: 100%; translate: calc(var(--off) * -1) -50%; }
 .skills .on { box-shadow: 0 0 0 2px var(--tone), 0 0 0 7px color-mix(in srgb, var(--tone) 15%, transparent); }
-.skills .near { z-index: 1; }
 .skills :is(.on, .near) span { opacity: 1; }
 .dark .skills .mono { filter: invert(1); }
 .dark .skills img[src*="django"] { filter: brightness(3) saturate(.8); }
@@ -270,6 +271,9 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .dark .skills img[src*="pandas"] { filter: brightness(2.6); }
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .js .skills { --tone: var(--c2); position: absolute; inset: 0; z-index: 1; display: block; overflow: clip; pointer-events: none; }
+.js .skills:not(.laid) { visibility: hidden; } /* until js/landing.js has given each one its place */
+.js .skills li { position: absolute; left: 0; top: 0; }
+.js .skills .front { z-index: 1; }
 .js .skills button { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: pan-y; will-change: transform; }
 .js .skills button:active { cursor: grabbing; }
 .skills img { transition: rotate .4s var(--spring), scale .4s var(--spring); }

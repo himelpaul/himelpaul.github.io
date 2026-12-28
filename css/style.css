@@ -274,8 +274,6 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .js .skills button:active { cursor: grabbing; }
 .skills img { transition: rotate .4s var(--spring), scale .4s var(--spring); }
 @media (hover: hover) { .skills button:hover img { rotate: -10deg; scale: 1.2; } }
-.js .skills li { position: relative; }
-.js .skills .front { z-index: 1; }
 .hub { position: absolute; left: 0; top: 0; z-index: 1; width: 48px; height: 48px; pointer-events: none; will-change: transform; }
 .hub svg { display: block; fill: none; stroke-linecap: round; }
 .hub .halo { stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 1.5; }

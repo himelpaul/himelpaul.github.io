@@ -78,7 +78,7 @@
     clear();
     me.style.left = me.style.top = me.style.width = '';
     me.classList.remove('loose');
-    hero.route = null;
+    hero.photoAt = null;
     me.style.removeProperty('--disc');
     unfold(1);
     if (!phone.matches) me.style.setProperty('--h', `${me.offsetHeight}px`); // so the stylesheet can centre it
@@ -105,9 +105,6 @@
     }
     const r = lit.getBoundingClientRect();
     litBox = { top: r.top + y, h: r.height, n: -1 };
-    // Where the photo is in the window along the way, for the skills that fly into it (js/landing.js). On a phone it stays.
-    if (spot) hero.route = (t) => { const p = pose(t); return { x: spot.to.x + p.px, y: spot.to.y + p.py }; };
-    hero.dispatchEvent(new Event('route'));
   }
   const foot = document.querySelector('.hero-foot');
   // The card on its way, from 0 (the photo on the landing) to 1 (the card at its place on the left). It swings a
@@ -125,7 +122,7 @@
     const c = Math.cos(turn), s = Math.sin(turn);
     return {
       px, py, k, turn, x: px - k * (cx * c - cy * s), y: py - k * (cx * s + cy * c), open: part(t, 0.62, 0.86), foot: Math.max(0, 1 - Math.max(0, e - 0.08) / 0.2),
-      swell: 1 + lively * (0.05 * bump(t, 0.34, 0.76) + 0.014 * bump(t, 0.4, 0.66) * Math.sin(Math.max(0, t - 0.4) / 0.26 * 5 * Math.PI) ** 2),
+      swell: 1 + lively * (0.05 * bump(t, 0.28, 0.62) + 0.014 * bump(t, 0.32, 0.56) * Math.sin(Math.max(0, t - 0.32) / 0.24 * 5 * Math.PI) ** 2),
       line: (i) => (lively ? part(t, 0.64 + i * 0.032, 0.79 + i * 0.032) : part(t, 0.62, 0.86)),
     };
   };
@@ -153,9 +150,8 @@
       const timeline = new ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
       for (const [el, look] of moving) rides.push(el.animate(poses.map(look), { timeline, rangeStart: '0px', rangeEnd: `${spot.run}px`, fill: 'both' }));
       rode = scrollY;
-    } catch { ride(false); driven = false; hero.dispatchEvent(new Event('route')); }
+    } catch { ride(false); driven = false; }
   }
-  Object.defineProperty(hero, 'tied', { get: () => driven, set: (v) => { driven = v; } });
   // Is the card where the scroll says it should be? If not, the code takes over.
   function follows(t, room) {
     if (me.getAnimations().length > 1) return true; // it is also turning or flying in just now
@@ -163,7 +159,6 @@
     if (Math.hypot(m.e - p.x, m.f - p.y) <= room) return true;
     driven = false;
     ride(false);
-    hero.dispatchEvent(new Event('route'));
     return false;
   }
 
@@ -183,6 +178,7 @@
         me.style.left = loose ? `${spot.to.x}px` : '';
         me.style.width = loose ? `${spot.wide}px` : '';
       }
+      hero.photoAt = { x: spot.to.x + p.px, y: spot.to.y + p.py }; // for js/landing.js, which then measures nothing
       if (driven && !proved && rides.length && Math.abs(at0 - rode) > spot.run * 0.25) proved = follows(t, 60);
       if (driven && at0 < spot.run + innerHeight * 0.25) {
         if (!rides.length) { draw(p, t); ride(true); }

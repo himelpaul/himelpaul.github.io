@@ -74,7 +74,9 @@
   };
   let litBox = null;
   function measure() {
-    me.style.transform = me.style.left = me.style.top = '';
+    me.style.transform = me.style.left = me.style.top = me.style.width = '';
+    me.classList.remove('loose');
+    hero.photoAt = null;
     me.style.removeProperty('--disc');
     unfold(1);
     if (!phone.matches) me.style.setProperty('--h', `${me.offsetHeight}px`); // so the stylesheet can centre it
@@ -91,7 +93,11 @@
       const d = desk.getBoundingClientRect(), k = flipped ? Math.min(1.12, (innerHeight - 130) / me.offsetHeight) : s.width / photo.offsetWidth;
       const left = s.left + s.width / 2 - me.offsetWidth / 2 * k;
       const top = flipped ? s.top + s.height / 2 - me.offsetHeight / 2 * k : s.top - photo.offsetTop * k;
-      spot = { from: { x: left, y: top + y, k }, to: { x: d.left, y: parseFloat(getComputedStyle(me).top) }, run: hero.offsetHeight, pad: parseFloat(getComputedStyle(desk).paddingTop) };
+      spot = { from: { x: left, y: top + y, k }, to: { x: d.left, y: parseFloat(getComputedStyle(me).top) }, run: hero.offsetHeight, wide: me.offsetWidth, mid: photo.offsetTop + photo.offsetHeight / 2 };
+      // Past the landing the card stands still either way, fixed or sticky, until the page nears its end. It changes over
+      // well inside that stretch, so a fast scroll back up never meets it on the change.
+      const still = desk.offsetHeight - parseFloat(getComputedStyle(desk).paddingBottom) - me.offsetHeight - spot.to.y;
+      spot.change = spot.run + Math.max(0, Math.min(innerHeight * 0.6, still / 2));
     }
     const r = lit.getBoundingClientRect();
     litBox = { top: r.top + y, h: r.height, n: -1 };
@@ -106,9 +112,17 @@
       const t = Math.min(1, Math.max(0, soft / spot.run));
       const e = t * t * (3 - 2 * t);
       const k = spot.from.k + (1 - spot.from.k) * e;
-      const natural = Math.max(spot.to.y, spot.run + spot.pad - at0);
       const x = (spot.from.x - spot.to.x) * (1 - e);
-      const y = spot.from.y + (spot.to.y - spot.from.y) * e - natural;
+      const y = (spot.from.y - spot.to.y) * (1 - e);
+      // On its way the card is fixed to the window, so scrolling itself never moves it and nothing has to
+      // be corrected in each frame. It goes back into the page a little after it has arrived.
+      const loose = t < 1 || at0 < spot.change;
+      if (loose !== me.classList.contains('loose')) {
+        me.classList.toggle('loose', loose);
+        me.style.left = loose ? `${spot.to.x}px` : '';
+        me.style.width = loose ? `${spot.wide}px` : '';
+      }
+      hero.photoAt = { x: spot.to.x + x + k * spot.wide / 2, y: spot.to.y + y + k * spot.mid }; // for js/landing.js, which then measures nothing
       me.style.transform = t < 1 ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})` : '';
       unfold(Math.max(0, Math.min(1, (e - 0.74) / 0.24)));
       foot.style.opacity = Math.max(0, Math.min(1, 1 - (e - 0.08) / 0.2)).toFixed(2);
@@ -419,27 +433,6 @@
       playing = next[(next.indexOf(playing) + 1) % next.length] ?? null;
       if (playing) play(playing, true);
     }, 1500);
-  }
-
-  // A mouse wheel moves a page in jumps. This eases each one out. Touchpads are smooth already.
-  if (mouse) {
-    let goal = 0, y = 0, set = 0, going = 0, last = 0;
-    const step = (now) => {
-      const dt = Math.min(0.04, (now - last) / 1000);
-      last = now;
-      y += (goal - y) * (1 - Math.exp(-dt * 8.5));
-      // Stop at the end, or when something else has moved the page.
-      if (Math.abs(scrollY - set) > 2 || Math.abs(goal - y) < 0.6) { going = 0; return; }
-      scrollTo({ top: y, behavior: 'instant' });
-      set = scrollY;
-      going = requestAnimationFrame(step);
-    };
-    addEventListener('wheel', (e) => {
-      if (e.ctrlKey || e.shiftKey || e.deltaX || !e.deltaY || e.wheelDeltaY % 120 !== 0 || e.target.closest('textarea, dialog')) return;
-      e.preventDefault();
-      if (!going) { goal = y = set = scrollY; last = performance.now(); going = requestAnimationFrame(step); }
-      goal = Math.max(0, Math.min(root.scrollHeight - innerHeight, goal + e.deltaY));
-    }, { passive: false });
   }
 
   // Buttons move a little toward the pointer.

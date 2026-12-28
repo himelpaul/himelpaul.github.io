@@ -284,6 +284,10 @@ html:not(.js) h1 { display: block; } html:not(.js) .slot { display: none; }
 .me.folded .photo, .me.folded.over .back { pointer-events: auto; }
 .me.folded .photo { cursor: pointer; }
 .js .me { transform-origin: 0 0; }
+@media (min-width: 861px) {
+  #deck { grid-column: 2; } /* keeps its column while the profile card is out of the page */
+  .js .me.loose { position: fixed; will-change: transform; }
+}
 
 .js .desk[data-at="about"] { min-height: 100svh; }
 

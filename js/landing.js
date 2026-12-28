@@ -214,9 +214,12 @@
     if (rest > 0.01) pen.lineTo(points[n][0] + (points[n + 1][0] - points[n][0]) * rest, points[n][1] + (points[n + 1][1] - points[n][1]) * rest);
     pen.stroke();
   }
+  let blank = false;
   function draw(show = 1) {
+    if (show <= 0 && blank) return; // already empty
     pen.clearRect(0, 0, W, H);
-    if (show <= 0) return;
+    blank = show <= 0;
+    if (blank) return;
     if (!calm) dots();
     pen.lineCap = 'round';
     pen.setLineDash([1, 7]);
@@ -267,9 +270,15 @@
       l.el.style.rotate = `${clamp(l.ox * 0.09, -14, 14).toFixed(2)}deg`;
     }
   }
+  // Where the photo is, inside the landing. js/cards.js works it out as it moves the card. On a phone it is measured.
+  function photoSpot() {
+    if (hero.photoAt) return { x: hero.photoAt.x, y: hero.photoAt.y + scrollY };
+    const home = photo.getBoundingClientRect(), frame = hero.getBoundingClientRect();
+    return { x: home.left + home.width / 2 - frame.left, y: home.top + home.height / 2 - frame.top };
+  }
   function moveSkills(dt, gone) {
-    const slide = Math.min(1, dt * 6), home = gone > 0 ? photo.getBoundingClientRect() : null, frame = home && hero.getBoundingClientRect();
-    const px = home ? home.left + home.width / 2 - frame.left : cx, py = home ? home.top + home.height / 2 - frame.top : cy;
+    const slide = Math.min(1, dt * 6), to = gone > 0 ? photoSpot() : null;
+    const px = to ? to.x : cx, py = to ? to.y : cy;
     for (const n of nodes) {
       n.hx += (n.tx - n.hx) * slide; n.hy += (n.ty - n.hy) * slide;
       if (held?.n === n) settle(n, held.dx, held.dy, 420, 26, dt); else settle(n, 0, 0, 30, 3.4, dt);

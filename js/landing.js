@@ -14,8 +14,8 @@
   const words = [...hero.querySelectorAll('.word')].map((w) => [...w.children]);
   const letters = words.flatMap((row) => row.map((el, i) => ({ el, row, i, ox: 0, oy: 0, vx: 0, vy: 0 })));
   const nodes = [...list.querySelectorAll('button')].map((el, i) => ({
-    el, i, at: el.dataset.at?.split(' ') ?? [], deep: [1, 0.88, 1.1, 0.94][i % 4],
-    tx: 0, ty: 0, hx: 0, hy: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0, size: 1,
+    el, i, item: el.parentElement, at: el.dataset.at?.split(' ') ?? [], deep: [1, 0.88, 1.1, 0.94][i % 4],
+    tx: 0, ty: 0, hx: 0, hy: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0, size: 1, tip: 0, float: 4, from: 0, span: 1, turn0: 0,
   }));
   const places = [...new Set(nodes.flatMap((n) => n.at))];
   const members = Object.fromEntries(places.map((p) => [p, nodes.filter((n) => n.at.includes(p))]));
@@ -128,7 +128,13 @@
     if (points.length) spread(points);
     nameSides(blocks);
     join();
-    nodes.forEach((n) => { n.far = Math.hypot(n.tx - cx, n.ty - cy) / Math.hypot(W / 2, H / 2); });
+    nodes.forEach((n) => {
+      n.far = Math.hypot(n.tx - cx, n.ty - cy) / Math.hypot(W / 2, H / 2);
+      n.turn0 = n.far * 0.7 + (Math.atan2(n.ty - cy, n.tx - cx) / (2 * Math.PI) + 0.5) * 0.3;
+      // It floats as far as the room around it allows.
+      n.float = clamp((Math.min(...nodes.map((m) => (m === n ? Infinity : Math.hypot(m.tx - n.tx, m.ty - n.ty)))) - r * 2.1) * 0.4, 3, 9);
+    });
+    plan();
     if (calm || reborn) nodes.forEach((n) => { n.hx = n.tx; n.hy = n.ty; });
     if (calm) still();
   }
@@ -147,6 +153,7 @@
       const on = !!place && n.at.includes(place);
       n.el.classList.toggle('on', on);
       n.el.classList.toggle('near', n === node);
+      n.item.classList.toggle('front', n === node);
       if (on) n.el.style.setProperty('--tone', tones[place]);
     });
   }
@@ -246,8 +253,6 @@
     pen.globalAlpha = 1;
   }
   const put = (n, scale) => {
-    if (scale < 0.0005 && n.away) return; // it has gone into the photo already
-    n.away = scale < 0.0005;
     n.el.style.transform = `translate(${(n.x - r).toFixed(1)}px, ${(n.y - r).toFixed(1)}px) scale(${scale.toFixed(3)})`;
   };
 
@@ -278,29 +283,71 @@
       l.el.style.rotate = `${clamp(l.ox * 0.09, -14, 14).toFixed(2)}deg`;
     }
   }
-  // Where the photo is, inside the landing. js/cards.js works it out as it moves the card. On a phone it is measured.
-  function photoSpot() {
-    if (hero.photoAt) return { x: hero.photoAt.x, y: hero.photoAt.y + scrollY };
-    const home = photo.getBoundingClientRect(), frame = hero.getBoundingClientRect();
-    return { x: home.left + home.width / 2 - frame.left, y: home.top + home.height / 2 - frame.top };
+  /* ----- Into the photo -----
+     Scrolling draws the skills into the photo, nearest first and in a sweep around it. Each one lifts a little,
+     then turns inward on a curve and shrinks as it lands. Scrolling back up plays the same thing backwards.
+     The button drifts, and the list item around it flies, so that the browser can tie the flight to the scroll. */
+  const bump = (u) => Math.sin(clamp(u) * Math.PI) ** 2;
+  function flight(n, u) {
+    const g = smooth(clamp(u)), at0 = n.from + clamp(u) * n.span, home = hero.route?.(clamp(at0));
+    const px = home ? home.x : cx, py = home ? home.y + at0 * H : cy, dx = n.tx - px, dy = n.ty - py, swing = 0.85 * g, c = Math.cos(swing), s = Math.sin(swing);
+    return {
+      x: px + (dx * c - dy * s) * (1 - g) - n.tx, y: py + (dx * s + dy * c) * (1 - g) - n.ty,
+      turn: g * 1.9 * (n.i % 2 ? 1 : -1), size: (1 + 0.14 * bump(u / 0.44)) * (1 - smooth(clamp((u - 0.2) / 0.8))),
+    };
   }
-  function moveSkills(dt, gone) {
-    const slide = Math.min(1, dt * 6), to = gone > 0 ? photoSpot() : null;
-    const px = to ? to.x : cx, py = to ? to.y : cy;
+  const flown = (f) => `translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px) rotate(${f.turn.toFixed(4)}rad) scale(${f.size.toFixed(4)})`;
+  let flights = [], sure = false;
+  function plan() {
+    // Everyone's turn: by distance, and a little by the way around the photo.
+    const order = [...nodes].sort((a, b) => a.turn0 - b.turn0), pace = phone.matches ? 0.62 : 1; // on a phone the photo scrolls away sooner
+    order.forEach((n, i) => { n.from = (0.01 + i / (order.length - 1) * 0.24) * pace; n.span = 0.4 * pace; });
+    flights.forEach((f) => f.cancel());
+    flights = [];
+    nodes.forEach((n) => { n.item.style.transformOrigin = `${n.tx.toFixed(1)}px ${n.ty.toFixed(1)}px`; n.item.style.transform = ''; });
+    if (calm || !hero.tied) return;
+    try {
+      const timeline = new ScrollTimeline({ source: document.scrollingElement, axis: 'block' });
+      for (const n of nodes) {
+        const frames = Array.from({ length: 41 }, (_, i) => ({ transform: flown(flight(n, i / 40)) }));
+        flights.push(n.item.animate(frames, { timeline, rangeStart: `${(n.from * H).toFixed(1)}px`, rangeEnd: `${((n.from + n.span) * H).toFixed(1)}px`, fill: 'both' }));
+      }
+    } catch { flights.forEach((f) => f.cancel()); flights = []; hero.tied = false; }
+  }
+  hero.addEventListener('route', () => { if (W && hero.clientWidth) plan(); });
+  // If the browser has the feature but the skills don't move with it, the code moves them.
+  function check(q) {
+    const n = nodes.find((m) => { const u = (q - m.from) / m.span; return u > 0.4 && u < 0.6; });
+    if (!n) return;
+    sure = true;
+    const m = new DOMMatrix(getComputedStyle(n.item).transform);
+    if (Math.hypot(m.e, m.f) + Math.abs(m.b) * 100 < 3) { hero.tied = false; plan(); }
+  }
+  function moveSkills(dt, q, show) {
+    const slide = Math.min(1, dt * 6);
+    if (flights.length && !sure) check(q);
     for (const n of nodes) {
       n.hx += (n.tx - n.hx) * slide; n.hy += (n.ty - n.hy) * slide;
       if (held?.n === n) settle(n, held.dx, held.dy, 420, 26, dt); else settle(n, 0, 0, 30, 3.4, dt);
-      const age = clock - born - n.far * 0.5, p = age > 0 ? arrive(age / 1.1) : 0;
-      let x = cx + (n.hx - cx) * p + n.ox + Math.cos(clock * 0.42 + n.i * 1.9) * 4 - look.x * 34 * (n.deep - 0.7);
-      let y = cy + (n.hy - cy) * p + n.oy + Math.sin(clock * 0.5 + n.i * 2.7) * 4 - look.y * 26 * (n.deep - 0.7);
-      // Scrolling: the nearest go first, each on a small curve, and shrink as they reach the photo.
-      const g = smooth(clamp((gone * 1.9 - n.far * 0.45) / 0.6)), side = Math.sin(g * Math.PI) * 46 * (n.i % 2 ? 1 : -1);
-      const dx = px - x, dy = py - y, far = Math.hypot(dx, dy) || 1;
-      x += dx * g - dy / far * side; y += dy * g + dx / far * side;
+      const u = (q - n.from) / n.span;
+      if (u >= 1 && n.away) continue; // it is in the photo already
+      n.away = u >= 1;
+      const age = clock - born - n.far * 0.5, p = age > 0 ? arrive(age / 1.1) : 0, on = !!lit && n.at.includes(lit), near0 = n === near || held?.n === n;
+      // At rest each one floats on its own slow loop, tips a little and breathes. Nearer ones move more.
+      const a = clock * 0.5 + n.i * 1.9, b = clock * 0.31 + n.i * 2.7, wide = n.float * n.deep;
+      const x = cx + (n.hx - cx) * p + n.ox + (Math.cos(a) * 0.65 + Math.sin(b) * 0.35) * wide - look.x * 40 * (n.deep - 0.7);
+      const y = cy + (n.hy - cy) * p + n.oy + (Math.sin(a * 1.15) * 0.65 + Math.cos(b * 0.9) * 0.35) * wide - look.y * 30 * (n.deep - 0.7);
+      n.tip += ((on || near0 ? 0 : Math.sin(a * 0.9 + 1) * 0.09) - n.tip) * Math.min(1, dt * 5);
+      n.size += ((near0 ? 1.22 : on ? 1.12 : 1) - n.size) * Math.min(1, dt * 8);
+      n.el.style.transform = `translate(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px) rotate(${n.tip.toFixed(3)}rad) scale(${(n.deep * n.size * (1 + 0.025 * Math.sin(b * 1.7)) * clamp(age / 0.4)).toFixed(3)})`;
       n.x = x; n.y = y;
-      const big = n === near || held?.n === n ? 1.22 : lit && n.at.includes(lit) ? 1.12 : 1;
-      n.size += (big - n.size) * Math.min(1, dt * 8);
-      put(n, n.deep * n.size * clamp(age / 0.4) * (1 - g ** 3));
+      if (u > 0 && (show > 0 || !flights.length)) {
+        // Where it is seen now, for the lines.
+        const f = flight(n, u), c = Math.cos(f.turn) * f.size, s = Math.sin(f.turn) * f.size, vx = x - n.tx, vy = y - n.ty;
+        n.x = n.tx + f.x + vx * c - vy * s; n.y = n.ty + f.y + vx * s + vy * c;
+        if (!flights.length) n.item.style.transform = flown(f);
+        n.flew = true;
+      } else if (n.flew) { n.flew = false; if (!flights.length) n.item.style.transform = ''; }
     }
   }
   function moveHub(dt, gone) {
@@ -334,15 +381,15 @@
     if (hero.style.visibility === 'hidden') return;
     clock += dt;
     soft += (scrollY - soft) * (1 - Math.exp(-dt * 13));
-    const gone = clamp(soft / H);
+    const gone = clamp((flights.length ? scrollY : soft) / H), show = clamp(1 - gone * 4) * clamp((clock - born - 0.5) * 1.6);
     while (rings.length && clock - rings[0].t > 1.6) rings.shift();
     const aim = pointer && !held ? { x: (pointer.x - cx) / W, y: (pointer.y - cy) / H } : { x: 0, y: 0 };
     look.x += (aim.x - look.x) * Math.min(1, dt * 3); look.y += (aim.y - look.y) * Math.min(1, dt * 3);
     moveLetters(dt);
-    moveSkills(dt, gone);
-    edges.forEach((e) => { curve(e); e.lit = clamp(e.lit + (e.place === lit ? dt * 1.9 : -dt * 2.6)); });
+    moveSkills(dt, gone, show);
+    edges.forEach((e) => { if (show > 0 || !e.points.length) curve(e); e.lit = clamp(e.lit + (e.place === lit ? dt * 1.9 : -dt * 2.6)); });
     moveHub(dt, gone);
-    draw(clamp(1 - gone * 4) * clamp((clock - born - 0.5) * 1.6));
+    draw(show);
   }
 
   // Runs only while the landing can be seen. The skills come out of the photo each time it opens.
